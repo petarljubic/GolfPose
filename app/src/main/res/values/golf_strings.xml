@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="golf_set">Zapamti početni stav</string>
-    <string name="golf_switch">Promeni kameru</string>
-    <string name="golf_idle">Pritisni „Zapamti početni stav“</string>
-    <string name="golf_need_camera">Aplikaciji treba dozvola za kameru</string>
-    <string name="golf_no_body">Ne vidim glavu i stopala</string>
-    <string name="golf_hold">Stoj mirno…</string>
-    <string name="golf_countdown">Zauzmi stav: %1$d</string>
-    <string name="golf_feet_moved">Stopala su se pomerila. Zapamti stav ponovo.</string>
-    <string name="golf_back">Glava od mete: %1$d%%</string>
-    <string name="golf_forward">Glava ka meti: %1$d%%</string>
-    <string name="golf_up">Gore: %1$d%%</string>
-    <string name="golf_down">Dole: %1$d%%</string>
-    <string name="golf_error">Greška: %1$s</string>
+    <string name="golf_set">Save setup</string>
+    <string name="golf_switch">Switch camera</string>
+    <string name="golf_idle">Tap “Save setup” to start</string>
+    <string name="golf_need_camera">The app needs camera permission</string>
+    <string name="golf_no_body">Can’t see your head and feet</string>
+    <string name="golf_hold">Hold still…</string>
+    <string name="golf_countdown">Get into position: %1$d</string>
+    <string name="golf_feet_moved">Your feet moved. Save your setup again.</string>
+    <string name="golf_back">Away from target: %1$d%%</string>
+    <string name="golf_forward">Toward target: %1$d%%</string>
+    <string name="golf_up">Up: %1$d%%</string>
+    <string name="golf_down">Down: %1$d%%</string>
+    <string name="golf_error">Error: %1$s</string>
 </resources>
