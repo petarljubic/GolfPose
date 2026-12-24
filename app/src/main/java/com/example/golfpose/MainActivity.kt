@@ -36,7 +36,7 @@ import kotlin.math.roundToInt
 class MainActivity : AppCompatActivity() {
 
     private lateinit var preview: PreviewView
-    private lateinit var overlay: OverlayView
+    private lateinit var poseOverlay: OverlayView
     private lateinit var status: TextView
     private lateinit var cameraExecutor: ExecutorService
 
@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildLayout() {
         preview = PreviewView(this).apply { scaleType = PreviewView.ScaleType.FIT_CENTER }
-        overlay = OverlayView(this)
+        poseOverlay = OverlayView(this)
         status = TextView(this).apply {
             textSize = 28f
             gravity = Gravity.CENTER
@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
             FrameLayout(this).apply {
                 setBackgroundColor(Color.BLACK)
                 addView(preview, MATCH_PARENT, MATCH_PARENT)
-                addView(overlay, MATCH_PARENT, MATCH_PARENT)
+                addView(poseOverlay, MATCH_PARENT, MATCH_PARENT)
                 addView(controls, MATCH_PARENT, MATCH_PARENT)
             },
         )
@@ -161,7 +161,7 @@ class MainActivity : AppCompatActivity() {
     private fun showFrame(frame: PoseFrame) {
         if (isDestroyed) return
         val state = tracker.update(frame.points, frame.timeMs, frontCamera)
-        overlay.show(frame, state)
+        poseOverlay.show(frame, state)
         status.text = describe(state)
 
         val warning = state is SwayState.Tracking && (state.warnSway || state.warnRise)
