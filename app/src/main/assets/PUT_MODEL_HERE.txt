@@ -1,0 +1,1 @@
+Put pose_landmarker_full.task in this folder (see SETUP.md), then delete this file.
