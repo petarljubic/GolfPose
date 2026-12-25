@@ -12,6 +12,7 @@ Put the phone in front of you and save your setup position. While you swing, the
 - Shows how far your head has moved from its setup position: away from or toward the target, and up or down.
 - Turns the status bar red and plays an alert when your head moves too far.
 - Draws a crosshair where your head should be: green when you are fine, red on a warning.
+- Detects each full swing and shows a summary: your largest head movement before impact, and when it happened.
 - Notices when your feet have moved and asks you to save your setup again.
 - Works with the back or front camera.
 
@@ -20,7 +21,8 @@ Put the phone in front of you and save your setup position. While you swing, the
 1. Stand the phone upright and steady, **facing you** (chest side, not down the target line). Your head and feet must both be visible.
 2. Tap **Save setup**. You have 5 seconds to get into position.
 3. Hold still for about a second. A short beep means your setup is saved.
-4. Swing, and watch or listen for warnings.
+4. Let your hands rest at the ball for about half a second, then swing. Listen for warnings.
+5. After the swing, read the summary at the bottom of the screen. It stays there until the next swing, so you can hit several shots from one setup.
 
 | Movement | Warning |
 | --- | --- |
@@ -38,12 +40,14 @@ Percentages are relative to your ear-to-ankle height at setup, so they do not de
 2. The head position is the midpoint of the ears, measured relative to the midpoint of the ankles. This cancels out small camera movements.
 3. During setup, the app takes the median position over about one second of standing still.
 4. After that, each frame is compared with the setup. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
+5. Swings are found from the path of the wrists: still at address, up, quickly down past the address position, and up on the other side. Impact is estimated as the moment the hands pass their address position. Head movement after impact is left out of the summary, because the head should turn and rise there.
 
 | File | Role |
 | --- | --- |
 | [MainActivity.kt](app/src/main/java/com/example/golfpose/MainActivity.kt) | Screen, camera and sounds |
 | [PoseAnalyzer.kt](app/src/main/java/com/example/golfpose/PoseAnalyzer.kt) | Sends camera frames to MediaPipe |
 | [SwayTracker.kt](app/src/main/java/com/example/golfpose/SwayTracker.kt) | Setup, measurements and warning limits (no Android dependencies) |
+| [SwingDetector.kt](app/src/main/java/com/example/golfpose/SwingDetector.kt) | Finds swings and summarises head movement (no Android dependencies) |
 | [OverlayView.kt](app/src/main/java/com/example/golfpose/OverlayView.kt) | Draws the skeleton and crosshair |
 
 The warning limits and countdown are constructor parameters of `SwayTracker`.
@@ -68,11 +72,14 @@ On Windows, use `gradlew.bat installDebug`.
 
 ## Current limitations
 
-- It gives live feedback only: swings are not recorded, and there is no history.
+- Only the latest swing summary is shown: swings are not recorded, and there is no history.
+- Swing detection has been tested with simulated swings, not yet with real ones. Its limits may need tuning.
+- Chips, short pitches and slow rehearsals are not counted. Full-speed practice swings are.
+- Live warnings can still sound in the follow-through, even though the summary ignores it.
 - It tracks the head relative to the feet. It does not analyse the club, the ball or the rest of the swing.
 - Measurements come from a single 2D camera, so treat them as a guide. Movement toward or away from the phone is not measured directly.
 - Handedness and warning limits can only be changed in code.
-- `SwayTracker` does not have unit tests yet.
+- `SwayTracker` does not have its own unit tests yet.
 
 ## Built with
 

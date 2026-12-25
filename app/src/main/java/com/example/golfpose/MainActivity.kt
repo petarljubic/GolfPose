@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
@@ -38,10 +39,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var preview: PreviewView
     private lateinit var poseOverlay: OverlayView
     private lateinit var status: TextView
+    private lateinit var swingResult: TextView
     private lateinit var cameraExecutor: ExecutorService
 
     // Set leftHanded = true if you play left-handed.
     private val tracker = SwayTracker(leftHanded = false)
+    private val swingDetector = SwingDetector()
+    private var swingCount = 0
     private var analyzer: PoseAnalyzer? = null
     private var tone: ToneGenerator? = null
     private var wasWarning = false
@@ -78,15 +82,25 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(Color.argb(150, 0, 0, 0))
             setText(R.string.golf_idle)
         }
+        swingResult = TextView(this).apply {
+            textSize = 24f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            visibility = View.GONE
+        }
         val setButton = Button(this).apply {
             setText(R.string.golf_set)
-            setOnClickListener { tracker.startSetup(SystemClock.uptimeMillis()) }
+            setOnClickListener {
+                tracker.startSetup(SystemClock.uptimeMillis())
+                clearSwing()
+            }
         }
         val switchButton = Button(this).apply {
             setText(R.string.golf_switch)
             setOnClickListener {
                 frontCamera = !frontCamera
                 tracker.reset()
+                clearSwing()
                 startCamera()
             }
         }
@@ -95,9 +109,14 @@ class MainActivity : AppCompatActivity() {
             addView(setButton)
             addView(switchButton)
         }
+        val bottom = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(swingResult, MATCH_PARENT, WRAP_CONTENT)
+            addView(buttons, MATCH_PARENT, WRAP_CONTENT)
+        }
         val controls = FrameLayout(this).apply {
             addView(status, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.TOP))
-            addView(buttons, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
+            addView(bottom, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM))
         }
         ViewCompat.setOnApplyWindowInsetsListener(controls) { view, insets ->
             val bars = insets.getInsets(
@@ -163,6 +182,8 @@ class MainActivity : AppCompatActivity() {
         val state = tracker.update(frame.points, frame.timeMs, frontCamera)
         poseOverlay.show(frame, state)
         status.text = describe(state)
+        swingDetector.update(frame.points, frame.timeMs, tracker.targetSign(frontCamera), state)
+            ?.let { showSwing(it) }
 
         val warning = state is SwayState.Tracking && (state.warnSway || state.warnRise)
         if (warning && !wasWarning) tone?.startTone(ToneGenerator.TONE_CDMA_ABBR_ALERT, 200)
@@ -175,6 +196,47 @@ class MainActivity : AppCompatActivity() {
         status.setBackgroundColor(if (warning) Color.argb(220, 190, 0, 0) else Color.argb(150, 0, 0, 0))
     }
 
+    private fun clearSwing() {
+        swingDetector.reset()
+        swingResult.visibility = View.GONE
+    }
+
+    private fun showSwing(swing: SwingSummary) {
+        swingCount++
+        val back = swing.back
+        val rise = swing.rise
+        val lines = mutableListOf(getString(R.string.golf_swing, swingCount))
+        if (back == null || rise == null) {
+            lines += getString(R.string.golf_swing_no_head)
+        } else {
+            lines += getString(
+                if (swing.tooMuch) R.string.golf_swing_moved else R.string.golf_swing_steady,
+            )
+            lines += describeSide(back.value) + ", " + describePhase(back.phase)
+            lines += describeHeight(rise.value) + ", " + describePhase(rise.phase)
+        }
+        swingResult.text = lines.joinToString("\n")
+        swingResult.setBackgroundColor(
+            if (swing.tooMuch) Color.argb(220, 190, 0, 0) else Color.argb(150, 0, 0, 0),
+        )
+        swingResult.visibility = View.VISIBLE
+    }
+
+    private fun describePhase(phase: SwingPhase) = getString(
+        when (phase) {
+            SwingPhase.BACKSWING -> R.string.golf_phase_backswing
+            SwingPhase.TOP -> R.string.golf_phase_top
+            SwingPhase.DOWNSWING -> R.string.golf_phase_downswing
+            SwingPhase.IMPACT -> R.string.golf_phase_impact
+        },
+    )
+
+    private fun describeSide(back: Float) =
+        getString(if (back >= 0) R.string.golf_back else R.string.golf_forward, percent(back))
+
+    private fun describeHeight(rise: Float) =
+        getString(if (rise >= 0) R.string.golf_up else R.string.golf_down, percent(rise))
+
     private fun describe(state: SwayState): String = when (state) {
         SwayState.Idle -> getString(R.string.golf_idle)
         SwayState.NoBody -> getString(R.string.golf_no_body)
@@ -183,9 +245,7 @@ class MainActivity : AppCompatActivity() {
         is SwayState.Tracking -> if (state.feetMoved) {
             getString(R.string.golf_feet_moved)
         } else {
-            val side = if (state.back >= 0) R.string.golf_back else R.string.golf_forward
-            val height = if (state.rise >= 0) R.string.golf_up else R.string.golf_down
-            getString(side, percent(state.back)) + "\n" + getString(height, percent(state.rise))
+            describeSide(state.back) + "\n" + describeHeight(state.rise)
         }
     }
 

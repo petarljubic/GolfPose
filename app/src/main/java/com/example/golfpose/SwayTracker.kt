@@ -78,6 +78,12 @@ class SwayTracker(
     }
 
     /**
+     * 1 if the target is on the right of the image, -1 if on the left. Facing the camera,
+     * a right-hander's target is on the right of an unmirrored image.
+     */
+    fun targetSign(mirrored: Boolean) = if (leftHanded != mirrored) -1f else 1f
+
+    /**
      * @param points the 33 pose landmarks, or null if nobody was found
      * @param mirrored true for the front camera, whose image is flipped
      */
@@ -124,9 +130,7 @@ class SwayTracker(
     }
 
     private fun compare(base: Sample, now: Sample, mirrored: Boolean): SwayState {
-        // Facing the camera, a right-hander's target is on the right of an unmirrored image.
-        val targetSign = if (leftHanded != mirrored) -1f else 1f
-        val back = -targetSign * (now.dx - base.dx) / base.height
+        val back = -targetSign(mirrored) * (now.dx - base.dx) / base.height
         val rise = (now.height - base.height) / base.height
         smoothBack += SMOOTHING * (back - smoothBack)
         smoothRise += SMOOTHING * (rise - smoothRise)

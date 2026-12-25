@@ -13,4 +13,12 @@
     <string name="golf_up">Up: %1$d%%</string>
     <string name="golf_down">Down: %1$d%%</string>
     <string name="golf_error">Error: %1$s</string>
+    <string name="golf_swing">Swing %1$d</string>
+    <string name="golf_swing_steady">Head steady</string>
+    <string name="golf_swing_moved">Head moved too much</string>
+    <string name="golf_swing_no_head">Couldn’t see your head well enough</string>
+    <string name="golf_phase_backswing">in the backswing</string>
+    <string name="golf_phase_top">at the top</string>
+    <string name="golf_phase_downswing">in the downswing</string>
+    <string name="golf_phase_impact">around impact</string>
 </resources>
