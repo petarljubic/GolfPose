@@ -29,20 +29,26 @@ import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.IconAction
+import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.PrimaryButton
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
-fun PracticeRoute(onHistory: () -> Unit, model: PracticeViewModel = viewModel()) {
+fun PracticeRoute(
+    onHistory: () -> Unit,
+    onVideo: () -> Unit,
+    model: PracticeViewModel = viewModel(),
+) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CameraPreview(model)
-        PoseOverlay({ model.state }, Modifier.fillMaxSize())
+        PoseOverlay({ model.state.frame }, Modifier.fillMaxSize(), { model.state.sway })
         PracticeControls(
             state = model.state,
             onSaveSetup = model::saveSetup,
             onSwitchCamera = model::switchCamera,
             onHistory = onHistory,
+            onVideo = onVideo,
         )
     }
 }
@@ -67,6 +73,7 @@ fun PracticeControls(
     onSaveSetup: () -> Unit,
     onSwitchCamera: () -> Unit,
     onHistory: () -> Unit,
+    onVideo: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
@@ -77,10 +84,11 @@ fun PracticeControls(
         state.lastSwing?.let { LastSwingPanel(it) }
         Row(
             Modifier.fillMaxWidth(),
-            Arrangement.spacedBy(Spacing.medium),
+            Arrangement.spacedBy(Spacing.small),
             Alignment.CenterVertically,
         ) {
             IconAction(R.drawable.ic_history, stringResource(R.string.golf_history), onHistory)
+            IconAction(R.drawable.ic_video, stringResource(R.string.golf_video), onVideo)
             PrimaryButton(stringResource(R.string.golf_set), onSaveSetup, Modifier.weight(1f))
             IconAction(
                 R.drawable.ic_switch_camera,

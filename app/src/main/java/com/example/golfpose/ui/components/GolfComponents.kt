@@ -1,8 +1,10 @@
 package com.example.golfpose.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -15,10 +17,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.golfpose.R
 import com.example.golfpose.ui.theme.GolfColors
 import com.example.golfpose.ui.theme.Spacing
 
@@ -71,5 +76,17 @@ fun IconAction(
         ),
     ) {
         Icon(painterResource(icon), contentDescription = description)
+    }
+}
+
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit) {
+    Row(
+        Modifier.padding(vertical = Spacing.medium),
+        Arrangement.spacedBy(Spacing.medium),
+        Alignment.CenterVertically,
+    ) {
+        IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), onBack)
+        Text(title, style = MaterialTheme.typography.headlineSmall)
     }
 }

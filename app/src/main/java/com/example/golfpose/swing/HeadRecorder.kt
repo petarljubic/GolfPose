@@ -9,12 +9,14 @@ internal class HeadRecorder {
 
     private val samples = mutableListOf<Sample>()
 
+    fun reset() = samples.clear()
+
     fun add(time: Long, state: SwayState) {
         if (state is SwayState.Tracking && !state.feetMoved) samples += Sample(time, state)
     }
 
-    fun summarize(topTime: Long, impactTime: Long): HeadSummary? {
-        val untilImpact = samples.filter { it.time <= impactTime }
+    fun summarize(swing: SwingTimes): HeadSummary? {
+        val untilImpact = samples.filter { it.time <= swing.impactMs }
         if (untilImpact.size < MIN_FRAMES) return null
 
         val swayed = untilImpact.any { it.state.warnSway }
@@ -22,8 +24,8 @@ internal class HeadRecorder {
         val away = untilImpact.peakSample(swayed) { it.awayFromTarget }
         val rise = untilImpact.peakSample(rose) { it.rise }
         return HeadSummary(
-            awayFromTarget = HeadPeak(away.state.awayFromTarget, phase(away.time, topTime, impactTime)),
-            rise = HeadPeak(rise.state.rise, phase(rise.time, topTime, impactTime)),
+            awayFromTarget = HeadPeak(away.state.awayFromTarget, phase(away.time, swing)),
+            rise = HeadPeak(rise.state.rise, phase(rise.time, swing)),
             tooMuch = swayed || rose,
         )
     }
@@ -39,10 +41,10 @@ internal class HeadRecorder {
     private fun List<Sample>.largestInAnyDirection(value: (SwayState.Tracking) -> Float) =
         maxBy { abs(value(it.state)) }
 
-    private fun phase(time: Long, topTime: Long, impactTime: Long) = when {
-        impactTime - time <= IMPACT_WINDOW_MS -> SwingPhase.IMPACT
-        abs(time - topTime) <= TOP_WINDOW_MS -> SwingPhase.TOP
-        time < topTime -> SwingPhase.BACKSWING
+    private fun phase(time: Long, swing: SwingTimes) = when {
+        swing.impactMs - time <= IMPACT_WINDOW_MS -> SwingPhase.IMPACT
+        abs(time - swing.topMs) <= TOP_WINDOW_MS -> SwingPhase.TOP
+        time < swing.topMs -> SwingPhase.BACKSWING
         else -> SwingPhase.DOWNSWING
     }
 

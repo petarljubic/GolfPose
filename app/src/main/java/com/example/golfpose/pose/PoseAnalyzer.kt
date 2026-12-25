@@ -7,7 +7,6 @@ import android.os.SystemClock
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
-import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 
@@ -26,18 +25,8 @@ class PoseAnalyzer(
 
     private val landmarker: PoseLandmarker = PoseLandmarker.createFromOptions(
         context,
-        PoseLandmarker.PoseLandmarkerOptions.builder()
-            .setBaseOptions(BaseOptions.builder().setModelAssetPath(MODEL).build())
-            .setRunningMode(RunningMode.LIVE_STREAM)
-            .setNumPoses(1)
-            .setResultListener { result, image ->
-                val w = image.width
-                val h = image.height
-                val points = result.landmarks().firstOrNull()?.map {
-                    BodyPoint(it.x() * w, it.y() * h, it.visibility().orElse(0f))
-                }
-                onFrame(PoseFrame(points, w, h, result.timestampMs()))
-            }
+        poseOptions(RunningMode.LIVE_STREAM)
+            .setResultListener { result, image -> onFrame(result.toPoseFrame(image.width, image.height)) }
             .setErrorListener { onError(it) }
             .build(),
     )
@@ -69,9 +58,5 @@ class PoseAnalyzer(
         if (closed) return
         closed = true
         landmarker.close()
-    }
-
-    private companion object {
-        const val MODEL = "pose_landmarker_full.task"
     }
 }

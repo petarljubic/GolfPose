@@ -1,4 +1,4 @@
-package com.example.golfpose.ui.practice
+package com.example.golfpose.ui.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
@@ -16,10 +16,14 @@ import com.example.golfpose.ui.theme.GolfColors
 import kotlin.math.min
 
 @Composable
-fun PoseOverlay(readState: () -> PracticeState, modifier: Modifier = Modifier) {
+fun PoseOverlay(
+    readFrame: () -> PoseFrame?,
+    modifier: Modifier = Modifier,
+    readSway: () -> SwayState = { SwayState.NoSetup },
+) {
     Canvas(modifier) {
-        val (frame, sway) = readState()
-        if (frame == null) return@Canvas
+        val frame = readFrame() ?: return@Canvas
+        val sway = readSway()
         val image = FitCenterScaling(frame, size.width, size.height)
         frame.points?.let { drawSkeleton(it, image) }
         if (sway is SwayState.Tracking && !sway.feetMoved) drawCrosshair(sway, image)

@@ -4,13 +4,13 @@ internal enum class SwingProgress { ONGOING, WAGGLE, CANCELLED, COMPLETE }
 
 internal class SwingAttempt(private val address: Hands, takeaway: Hands) {
 
-    var lastTimeNearTop = takeaway.time
-        private set
-    var impactTime: Long? = null
-        private set
+    private var lastTimeNearTop = takeaway.time
+    private var impactTime: Long? = null
     private var last = takeaway
     private var peakUp = takeaway.up
     private var seenAfterImpact = false
+
+    fun times() = SwingTimes(address.time, lastTimeNearTop, checkNotNull(impactTime))
 
     fun follow(hands: Hands): SwingProgress {
         val previous = last

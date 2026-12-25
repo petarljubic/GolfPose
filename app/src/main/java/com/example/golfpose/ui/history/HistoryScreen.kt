@@ -33,8 +33,8 @@ import com.example.golfpose.history.byDay
 import com.example.golfpose.history.recentSteadyRate
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
-import com.example.golfpose.ui.components.IconAction
 import com.example.golfpose.ui.components.Metric
+import com.example.golfpose.ui.components.ScreenHeader
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 import java.time.Instant
@@ -58,7 +58,7 @@ fun HistoryScreen(
     var toDelete by remember { mutableStateOf<SwingRecord?>(null) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.safeDrawingPadding().padding(horizontal = Spacing.medium)) {
-            Header(onBack)
+            ScreenHeader(stringResource(R.string.golf_history), onBack)
             if (swings.isEmpty()) {
                 Text(
                     stringResource(R.string.golf_history_empty),
@@ -78,18 +78,6 @@ fun HistoryScreen(
             },
             onDismiss = { toDelete = null },
         )
-    }
-}
-
-@Composable
-private fun Header(onBack: () -> Unit) {
-    Row(
-        Modifier.padding(vertical = Spacing.medium),
-        Arrangement.spacedBy(Spacing.medium),
-        Alignment.CenterVertically,
-    ) {
-        IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), onBack)
-        Text(stringResource(R.string.golf_history), style = MaterialTheme.typography.headlineSmall)
     }
 }
 

@@ -28,11 +28,14 @@ object Spacing {
 private val colors = darkColorScheme(
     primary = GolfColors.steady,
     onPrimary = Color(0xFF06270F),
+    secondaryContainer = Color(0xFF2C4A35),
+    onSecondaryContainer = Color(0xFFEEF3EE),
     background = Color(0xFF0C120E),
     onBackground = Color(0xFFEEF3EE),
     surface = Color(0xFF161F19).copy(alpha = 0.9f),
     onSurface = Color(0xFFEEF3EE),
     onSurfaceVariant = Color(0xFFB4C1B7),
+    outlineVariant = Color(0xFF46544A),
     surfaceContainerHigh = Color(0xFF1F2A23),
     error = GolfColors.warning,
 )

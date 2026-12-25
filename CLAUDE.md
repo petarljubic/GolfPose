@@ -23,7 +23,8 @@ the phone or use its camera unless asked. That also rules out `connectedDebugAnd
 ## Where things go
 
 Data flows one way: `pose` (camera, body points) → `sway` (head against setup) → `swing` (finds
-swings) → `history` (saves them). `PracticeViewModel` is the only place that connects them.
+swings) → `history` (saves them). `PracticeViewModel` is the only place that connects them live. Video files go
+`video` (frames to body points) → `analyzeRecording` in `swing`, connected by `VideoViewModel`.
 
 - `sway`, `swing` and `history` stay free of Android imports, so their tests run in seconds. Put
   new logic there, not in view models or composables.
@@ -40,6 +41,8 @@ swings) → `history` (saves them). `PracticeViewModel` is the only place that c
   both cameras and both hands.
 - `SwayTracker` and `SwingDetector` are not thread safe. MediaPipe answers on its own thread, so
   results go through `viewModelScope` first.
+- Live swings use the saved setup (`SwingDetector`), recorded ones their own address position
+  (`analyzeRecording`). Both share `SwingFinder`, so a changed limit affects both.
 - `@SerialName` values in saved swings are the file format. Don't change them. Give new fields a
   default value.
 - The Compose BOM is held at 2026.09.00, because 2026.12.00 needs compileSdk 37.1.

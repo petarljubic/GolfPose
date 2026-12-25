@@ -3,55 +3,27 @@ package com.example.golfpose.swing
 import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.sway.SwayState
 
+/** Finds swings live, using the setup that the golfer saved. */
 class SwingDetector {
 
-    private val addressFinder = AddressFinder()
+    private val finder = SwingFinder()
+    private val head = HeadRecorder()
     private var bodyHeight: Float? = null
-    private var attempt: SwingAttempt? = null
-    private var head = HeadRecorder()
 
     fun reset() {
         bodyHeight = null
-        forgetSwing()
+        finder.reset()
+        head.reset()
     }
 
     fun update(frame: PoseFrame, targetSign: Float, state: SwayState): SwingSummary? {
         if (state is SwayState.Tracking) bodyHeight = state.bodyHeight
         val height = bodyHeight ?: return null
 
-        attempt?.let { handle(it, it.checkFollowThroughTimeout(frame.timeMs)) }?.let { return it }
-
-        val hands = frame.points?.hands(frame.timeMs, height, targetSign) ?: return null
-        val current = attempt ?: return lookForTakeaway(hands)
-        head.add(frame.timeMs, state)
-        return handle(current, current.follow(hands))
-    }
-
-    private fun lookForTakeaway(hands: Hands): SwingSummary? {
-        val address = addressFinder.addressIfTakeawayStarted(hands) ?: return null
-        attempt = SwingAttempt(address, hands)
-        head = HeadRecorder()
-        return null
-    }
-
-    private fun handle(swing: SwingAttempt, progress: SwingProgress): SwingSummary? {
-        when (progress) {
-            SwingProgress.ONGOING -> Unit
-            SwingProgress.WAGGLE -> {
-                attempt = null
-                addressFinder.keepAddressAfterWaggle()
-            }
-            SwingProgress.CANCELLED -> forgetSwing()
-            SwingProgress.COMPLETE -> {
-                forgetSwing()
-                return SwingSummary(head.summarize(swing.lastTimeNearTop, checkNotNull(swing.impactTime)))
-            }
-        }
-        return null
-    }
-
-    private fun forgetSwing() {
-        attempt = null
-        addressFinder.reset()
+        val hands = frame.points?.hands(frame.timeMs, height, targetSign)
+        if (hands != null && finder.isFollowingSwing) head.add(frame.timeMs, state)
+        val summary = finder.update(frame.timeMs, hands)?.let { SwingSummary(head.summarize(it)) }
+        if (!finder.isFollowingSwing) head.reset()
+        return summary
     }
 }

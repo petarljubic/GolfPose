@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -20,13 +21,20 @@ import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.RecordedSwing
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
+import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.ui.history.HistoryScreen
-import com.example.golfpose.ui.practice.PoseOverlay
+import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
 import com.example.golfpose.ui.theme.GolfTheme
+import com.example.golfpose.ui.video.Still
+import com.example.golfpose.ui.video.VideoActions
+import com.example.golfpose.ui.video.VideoScreen
+import com.example.golfpose.ui.video.VideoState
+import com.example.golfpose.video.GolferDrawing
 import org.junit.Rule
 import org.junit.Test
 
@@ -54,6 +62,20 @@ class ReadmeScreenshots {
         HistoryScreen(swings, onBack = {}, onDelete = {})
     }
 
+    @Test
+    fun video() = capture("video") {
+        val times = SwingTimes(addressMs = 1_200, topMs = 1_980, impactMs = 2_240)
+        val still = Still(
+            GolferDrawing.at(times.topMs).asImageBitmap(),
+            PoseFrame(golfer(240f, 145f to 194f).map { it.copy(x = it.x - 60f, y = it.y * 1.27f - 82f) }, 360, 640, 1),
+        )
+        val swings = listOf(
+            RecordedSwing(times, summary(0.04f, -0.03f)),
+            RecordedSwing(times, summary(0.12f, 0.02f)),
+        )
+        VideoScreen(VideoState.Review(swings, null, 0, times.topMs, still), VideoActions())
+    }
+
     private fun capture(name: String, screen: @Composable () -> Unit) {
         compose.setContent { GolfTheme(screen) }
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
@@ -76,8 +98,8 @@ class ReadmeScreenshots {
         val state = PracticeState(frame, sway, SwingSummary(last))
         val grass = Brush.verticalGradient(listOf(Color(0xFF6F8C86), Color(0xFF35523B)))
         Box(Modifier.fillMaxSize().background(grass)) {
-            PoseOverlay({ state }, Modifier.fillMaxSize())
-            PracticeControls(state, {}, {}, {})
+            PoseOverlay({ frame }, Modifier.fillMaxSize(), { sway })
+            PracticeControls(state, {}, {}, {}, {})
         }
     }
 

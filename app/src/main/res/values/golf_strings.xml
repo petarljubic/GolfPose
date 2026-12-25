@@ -40,4 +40,21 @@
     <string name="golf_delete_question">Delete this swing?</string>
     <string name="golf_delete_confirm">Delete</string>
     <string name="golf_cancel">Cancel</string>
+
+    <string name="golf_video">Analyze a video</string>
+    <string name="golf_video_intro">Choose a video of your swing. Film at normal speed, with the camera facing your chest and your head and feet visible. Stand still for a moment before you swing.</string>
+    <string name="golf_video_private">The video is analyzed on this phone. It isn’t copied or uploaded.</string>
+    <string name="golf_video_choose">Choose a video</string>
+    <string name="golf_video_choose_other">Choose another video</string>
+    <string name="golf_video_analyzing">Looking for swings… %1$d%%</string>
+    <string name="golf_video_failed">Couldn’t read this video. %1$s</string>
+    <string name="golf_video_no_swings">No swing found. The video must play at normal speed, show the whole swing, and start with you standing still at the ball.</string>
+    <string name="golf_video_no_body">Couldn’t see your head and feet in this video.</string>
+    <string name="golf_video_side">This looks filmed from the side. Head movement toward or away from the target is only right when the camera faces your chest.</string>
+    <string name="golf_video_swing">Swing %1$d</string>
+    <string name="golf_video_address">Address</string>
+    <string name="golf_video_top">Top</string>
+    <string name="golf_video_impact">Impact</string>
+    <string name="golf_video_position">Position in the swing</string>
+    <string name="golf_video_time">%1$.2f s</string>
 </resources>
