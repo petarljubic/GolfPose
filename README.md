@@ -6,6 +6,13 @@ Put the phone in front of you and save your setup position. While you swing, the
 
 > **Status:** early version, in active development.
 
+<p align="center">
+  <img src="docs/screenshots/steady.png" width="30%" alt="Camera screen with a skeleton at address, a green crosshair on the head and a steady last swing">
+  <img src="docs/screenshots/warning.png" width="30%" alt="Camera screen with a red warning because the head is 13% away from the target">
+  <img src="docs/screenshots/history.png" width="30%" alt="Swing history with four swings, 75% of them steady">
+</p>
+<p align="center"><em>Sample data. In the app, the camera image is behind the skeleton.</em></p>
+
 ## What it does
 
 - Draws a live skeleton over the camera preview, using MediaPipe pose detection.
@@ -76,7 +83,7 @@ Open the project in Android Studio and run the `app` configuration, or use the c
 
 On Windows, use `gradlew.bat installDebug`.
 
-Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator).
+Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator). On Windows, in Git Bash, `scripts/emulator.sh` starts a temporary emulator and `scripts/screens.sh` runs the screen tests and updates the screenshots above.
 
 ## Current limitations
 

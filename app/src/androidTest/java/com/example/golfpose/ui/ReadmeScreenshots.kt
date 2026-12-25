@@ -1,0 +1,113 @@
+package com.example.golfpose.ui
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.golfpose.history.SwingRecord
+import com.example.golfpose.pose.BodyPoint
+import com.example.golfpose.pose.MediaPipeLandmark
+import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.sway.SwayState
+import com.example.golfpose.swing.HeadPeak
+import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.SwingPhase
+import com.example.golfpose.swing.SwingSummary
+import com.example.golfpose.ui.history.HistoryScreen
+import com.example.golfpose.ui.practice.PoseOverlay
+import com.example.golfpose.ui.practice.PracticeControls
+import com.example.golfpose.ui.practice.PracticeState
+import com.example.golfpose.ui.theme.GolfTheme
+import org.junit.Rule
+import org.junit.Test
+
+/** Draws the screens with sample data. scripts/screens.sh copies the images to docs/screenshots. */
+class ReadmeScreenshots {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun steady() = capture("steady") {
+        Practice(headX = 240f, hands = 240f to 350f, away = 0.02f, last = summary(0.04f, -0.03f))
+    }
+
+    @Test
+    fun warning() = capture("warning") {
+        Practice(headX = 195f, hands = 165f to 190f, away = 0.13f, last = summary(0.12f, -0.03f))
+    }
+
+    @Test
+    fun history() = capture("history") {
+        val now = System.currentTimeMillis()
+        val swings = listOf(0.03f to 0.01f, 0.12f to 0.02f, 0.05f to -0.03f, -0.04f to -0.02f)
+            .mapIndexed { i, (away, rise) -> SwingRecord(now - i * 70_000, summary(away, rise)) }
+        HistoryScreen(swings, onBack = {}, onDelete = {})
+    }
+
+    private fun capture(name: String, screen: @Composable () -> Unit) {
+        compose.setContent { GolfTheme(screen) }
+        val image = compose.onRoot().captureToImage().asAndroidBitmap()
+        val folder = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+        folder.resolve("$name.png").outputStream().use {
+            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Composable
+    private fun Practice(
+        headX: Float,
+        hands: Pair<Float, Float>,
+        away: Float,
+        last: HeadSummary,
+    ) {
+        val isWarning = away > 0.10f
+        val sway = SwayState.Tracking(away, -0.01f, false, isWarning, false, 240f, 168f, 350f)
+        val frame = PoseFrame(golfer(headX, hands), 480, 640, 1)
+        val state = PracticeState(frame, sway, SwingSummary(last))
+        val grass = Brush.verticalGradient(listOf(Color(0xFF6F8C86), Color(0xFF35523B)))
+        Box(Modifier.fillMaxSize().background(grass)) {
+            PoseOverlay({ state }, Modifier.fillMaxSize())
+            PracticeControls(state, {}, {}, {})
+        }
+    }
+
+    private fun golfer(headX: Float, hands: Pair<Float, Float>): List<BodyPoint> {
+        val (handX, handY) = hands
+        val lean = (headX - 240f) / 2
+        val body = with(MediaPipeLandmark) {
+            mapOf(
+                LEFT_EAR to (headX + 10 to 170f),
+                RIGHT_EAR to (headX - 10 to 170f),
+                LEFT_SHOULDER to (275 + lean to 230f),
+                RIGHT_SHOULDER to (205 + lean to 230f),
+                LEFT_ELBOW to ((275 + lean + handX) / 2 + 6 to (230 + handY) / 2),
+                RIGHT_ELBOW to ((205 + lean + handX) / 2 - 14 to (230 + handY) / 2 + 14),
+                LEFT_WRIST to (handX + 3 to handY),
+                RIGHT_WRIST to (handX - 3 to handY),
+                LEFT_HIP to (262f to 350f),
+                RIGHT_HIP to (218f to 350f),
+                LEFT_KNEE to (276f to 436f),
+                RIGHT_KNEE to (204f to 436f),
+                LEFT_ANKLE to (286f to 518f),
+                RIGHT_ANKLE to (194f to 518f),
+            )
+        }
+        return List(33) { i -> body[i]?.let { (x, y) -> BodyPoint(x, y, 1f) } ?: BodyPoint(0f, 0f, 0f) }
+    }
+
+    private fun summary(away: Float, rise: Float) = HeadSummary(
+        HeadPeak(away, SwingPhase.TOP),
+        HeadPeak(rise, SwingPhase.DOWNSWING),
+        tooMuch = away > 0.10f,
+    )
+}
