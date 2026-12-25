@@ -1,0 +1,78 @@
+package com.example.golfpose.ui.components
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.example.golfpose.R
+import com.example.golfpose.swing.HeadPeak
+import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.SwingPhase
+import com.example.golfpose.ui.theme.GolfColors
+import com.example.golfpose.ui.theme.Spacing
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+@StringRes
+fun sideLabel(back: Float) = if (back >= 0) R.string.golf_back else R.string.golf_forward
+
+@StringRes
+fun heightLabel(rise: Float) = if (rise >= 0) R.string.golf_up else R.string.golf_down
+
+fun percent(value: Float) = (abs(value) * 100).roundToInt()
+
+@Composable
+fun Verdict(head: HeadSummary?, modifier: Modifier = Modifier) {
+    val (text, color) = when {
+        head == null -> R.string.golf_swing_unknown to MaterialTheme.colorScheme.onSurfaceVariant
+        head.tooMuch -> R.string.golf_swing_moved to GolfColors.warning
+        else -> R.string.golf_swing_steady to GolfColors.steady
+    }
+    Text(stringResource(text), modifier, color, style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+fun HeadPeaks(head: HeadSummary?, modifier: Modifier = Modifier) {
+    if (head == null) {
+        Text(
+            stringResource(R.string.golf_swing_no_head),
+            modifier,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        return
+    }
+    Column(modifier) {
+        PeakRow(sideLabel(head.awayFromTarget.value), head.awayFromTarget)
+        PeakRow(heightLabel(head.rise.value), head.rise)
+    }
+}
+
+@Composable
+private fun PeakRow(@StringRes label: Int, peak: HeadPeak) {
+    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.small)) {
+        Text(
+            stringResource(label),
+            Modifier.weight(1f),
+            MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text(
+            stringResource(R.string.golf_peak, percent(peak.value), stringResource(phaseLabel(peak.phase))),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@StringRes
+private fun phaseLabel(phase: SwingPhase) = when (phase) {
+    SwingPhase.BACKSWING -> R.string.golf_phase_backswing
+    SwingPhase.TOP -> R.string.golf_phase_top
+    SwingPhase.DOWNSWING -> R.string.golf_phase_downswing
+    SwingPhase.IMPACT -> R.string.golf_phase_impact
+}

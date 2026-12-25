@@ -1,0 +1,84 @@
+package com.example.golfpose.history
+
+import com.example.golfpose.swing.HeadPeak
+import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.SwingPhase
+import java.io.File
+import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class SwingHistoryTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+    private val file by lazy { File(folder.root, "swings.jsonl") }
+
+    private fun swing(timeMs: Long, tooMuch: Boolean = false) = SwingRecord(
+        timeMs,
+        HeadSummary(HeadPeak(0.12f, SwingPhase.TOP), HeadPeak(-0.03f, SwingPhase.IMPACT), tooMuch),
+    )
+
+    private fun reload() = runBlocking { SwingHistory(file).apply { load() }.swings.value }
+
+    @Test
+    fun keepsSwingsAfterRestart() = runBlocking {
+        val swings = listOf(swing(1), SwingRecord(2, head = null))
+        val history = SwingHistory(file)
+        swings.forEach { history.add(it) }
+        assertEquals(swings, history.swings.value)
+        assertEquals(swings, reload())
+    }
+
+    @Test
+    fun addingBeforeLoadingKeepsOldSwings() = runBlocking {
+        SwingHistory(file).add(swing(1))
+        val history = SwingHistory(file)
+        history.add(swing(2))
+        assertEquals(listOf(swing(1), swing(2)), history.swings.value)
+    }
+
+    @Test
+    fun readsSwingsSavedByEarlierVersions() {
+        file.writeText(
+            "\n{\"timeMs\":1,\"head\":{\"back\":{\"value\":0.12,\"phase\":\"TOP\"}," +
+                "\"rise\":{\"value\":-0.03,\"phase\":\"IMPACT\"},\"tooMuch\":true}}" +
+                "\n{\"timeMs\":2}",
+        )
+        assertEquals(listOf(swing(1, tooMuch = true), SwingRecord(2)), reload())
+    }
+
+    @Test
+    fun removesOnlyTheChosenSwing() = runBlocking {
+        val history = SwingHistory(file)
+        for (time in 1L..3L) history.add(swing(time))
+        history.remove(swing(2))
+        assertEquals(listOf(swing(1), swing(3)), reload())
+    }
+
+    @Test
+    fun halfWrittenLineLosesOnlyThatSwing() = runBlocking {
+        SwingHistory(file).add(swing(1))
+        file.appendText("\n{\"timeMs\":2,\"he")
+        SwingHistory(file).add(swing(3))
+        assertEquals(listOf(swing(1), swing(3)), reload())
+    }
+
+    @Test
+    fun groupsByDayNewestFirst() {
+        val day = 24 * 60 * 60 * 1000L
+        val days = listOf(swing(1), swing(day), swing(day + 1)).byDay(ZoneOffset.UTC)
+        assertEquals(listOf(listOf(swing(day + 1), swing(day)), listOf(swing(1))), days.map { it.swings })
+    }
+
+    @Test
+    fun steadyRateUsesLatestMeasuredSwings() {
+        val swings = listOf(swing(1, tooMuch = true), swing(2, tooMuch = true), swing(3), SwingRecord(4))
+        assertEquals(SteadyRate(steady = 1, measured = 2), swings.recentSteadyRate(limit = 2))
+        assertNull(listOf(SwingRecord(1)).recentSteadyRate())
+    }
+}

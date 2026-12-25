@@ -1,0 +1,21 @@
+package com.example.golfpose.history
+
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+data class SwingDay(val date: LocalDate, val swings: List<SwingRecord>)
+
+fun List<SwingRecord>.byDay(zone: ZoneId): List<SwingDay> = sortedByDescending { it.timeMs }
+    .groupBy { Instant.ofEpochMilli(it.timeMs).atZone(zone).toLocalDate() }
+    .map { (date, swings) -> SwingDay(date, swings) }
+
+data class SteadyRate(val steady: Int, val measured: Int) {
+    val percent get() = steady * 100 / measured
+}
+
+fun List<SwingRecord>.recentSteadyRate(limit: Int = 20): SteadyRate? {
+    val recent = sortedByDescending { it.timeMs }.mapNotNull { it.head }.take(limit)
+    if (recent.isEmpty()) return null
+    return SteadyRate(steady = recent.count { !it.tooMuch }, measured = recent.size)
+}

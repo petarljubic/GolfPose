@@ -10,11 +10,12 @@ Put the phone in front of you and save your setup position. While you swing, the
 
 - Draws a live skeleton over the camera preview, using MediaPipe pose detection.
 - Shows how far your head has moved from its setup position: away from or toward the target, and up or down.
-- Turns the status bar red and plays an alert when your head moves too far.
+- Turns the status panel red and plays an alert when your head moves too far.
 - Draws a crosshair where your head should be: green when you are fine, red on a warning.
 - Detects each full swing and shows a summary: your largest head movement before impact, and when it happened.
 - Notices when your feet have moved and asks you to save your setup again.
-- Works with the back or front camera.
+- Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
+- Opens with the front camera, so you can see the screen. You can switch to the back camera.
 
 ## How to use it
 
@@ -32,7 +33,7 @@ Put the phone in front of you and save your setup position. While you swing, the
 
 Percentages are relative to your ear-to-ankle height at setup, so they do not depend on how far you stand from the phone.
 
-**Left-handed?** There is no in-app setting yet. Change `SwayTracker(leftHanded = false)` to `true` in [MainActivity.kt](app/src/main/java/com/example/golfpose/MainActivity.kt).
+**Left-handed?** There is no in-app setting yet. Change `SwayTracker(leftHanded = false)` to `true` in [PracticeViewModel.kt](app/src/main/java/com/example/golfpose/ui/practice/PracticeViewModel.kt).
 
 ## How it works
 
@@ -42,17 +43,22 @@ Percentages are relative to your ear-to-ankle height at setup, so they do not de
 4. After that, each frame is compared with the setup. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
 5. Swings are found from the path of the wrists: still at address, up, quickly down past the address position, and up on the other side. Impact is estimated as the moment the hands pass their address position. Head movement after impact is left out of the summary, because the head should turn and rise there.
 
-| File | Role |
+| Package | Role |
 | --- | --- |
-| [MainActivity.kt](app/src/main/java/com/example/golfpose/MainActivity.kt) | Screen, camera and sounds |
-| [PoseAnalyzer.kt](app/src/main/java/com/example/golfpose/PoseAnalyzer.kt) | Sends camera frames to MediaPipe |
-| [SwayTracker.kt](app/src/main/java/com/example/golfpose/SwayTracker.kt) | Setup, measurements and warning limits (no Android dependencies) |
-| [SwingDetector.kt](app/src/main/java/com/example/golfpose/SwingDetector.kt) | Finds swings and summarises head movement (no Android dependencies) |
-| [OverlayView.kt](app/src/main/java/com/example/golfpose/OverlayView.kt) | Draws the skeleton and crosshair |
+| [pose](app/src/main/java/com/example/golfpose/pose) | Camera, MediaPipe and body points |
+| [sway](app/src/main/java/com/example/golfpose/sway) | Saves the setup and measures head movement against it |
+| [swing](app/src/main/java/com/example/golfpose/swing) | Finds swings and summarises head movement |
+| [history](app/src/main/java/com/example/golfpose/history) | Saves swings and calculates totals |
+| [ui/theme](app/src/main/java/com/example/golfpose/ui/theme) | Design system: colors, text sizes, spacing |
+| [ui/components](app/src/main/java/com/example/golfpose/ui/components) | Design system: panels, buttons, metrics |
+| [ui/practice](app/src/main/java/com/example/golfpose/ui/practice) | Camera screen |
+| [ui/history](app/src/main/java/com/example/golfpose/ui/history) | History screen |
+
+`sway`, `swing` and `history` do not depend on Android, so they can be tested on a computer.
 
 The warning limits and countdown are constructor parameters of `SwayTracker`.
 
-Pose detection runs on the phone, with the model bundled in the app. GolfPose does not save or upload any photos or video. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
+Pose detection runs on the phone, with the model bundled in the app. GolfPose does not save or upload any photos or video. The swing history holds only times and measurements, in the app's private storage. If Android backup is on, it is included in your device backup. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
 
 ## Build and run
 
@@ -70,9 +76,11 @@ Open the project in Android Studio and run the `app` configuration, or use the c
 
 On Windows, use `gradlew.bat installDebug`.
 
+Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator).
+
 ## Current limitations
 
-- Only the latest swing summary is shown: swings are not recorded, and there is no history.
+- Swings are not recorded on video, so there is no replay.
 - Swing detection has been tested with simulated swings, not yet with real ones. Its limits may need tuning.
 - Chips, short pitches and slow rehearsals are not counted. Full-speed practice swings are.
 - Live warnings can still sound in the follow-through, even though the summary ignores it.
@@ -83,4 +91,4 @@ On Windows, use `gradlew.bat installDebug`.
 
 ## Built with
 
-Kotlin, [CameraX](https://developer.android.com/media/camera/camerax) and [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker).
+Kotlin, [Jetpack Compose](https://developer.android.com/compose), [CameraX](https://developer.android.com/media/camera/camerax) and [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker).

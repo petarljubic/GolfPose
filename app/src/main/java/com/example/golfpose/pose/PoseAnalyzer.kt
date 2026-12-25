@@ -1,4 +1,4 @@
-package com.example.golfpose
+package com.example.golfpose.pose
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,21 +11,15 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 
-/** One analysed camera frame. [points] is null when nobody was found. */
-class PoseFrame(
-    val points: List<BodyPoint>?,
-    val imageWidth: Int,
-    val imageHeight: Int,
-    val timeMs: Long,
-)
-
-/** Sends camera frames to MediaPipe. Callbacks arrive on a MediaPipe thread. */
 class PoseAnalyzer(
     context: Context,
-    private val mirrored: () -> Boolean,
     private val onFrame: (PoseFrame) -> Unit,
     private val onError: (Exception) -> Unit,
 ) : ImageAnalysis.Analyzer, AutoCloseable {
+
+    /** Set to true for the front camera, so the image matches its preview. */
+    @Volatile
+    var mirrored = false
 
     private var lastTimeMs = 0L
     private var closed = false
@@ -65,7 +59,7 @@ class PoseAnalyzer(
         val source = toBitmap()
         val matrix = Matrix().apply {
             postRotate(imageInfo.rotationDegrees.toFloat())
-            if (mirrored()) postScale(-1f, 1f)
+            if (mirrored) postScale(-1f, 1f)
         }
         return Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
     }
@@ -77,7 +71,7 @@ class PoseAnalyzer(
         landmarker.close()
     }
 
-    companion object {
+    private companion object {
         const val MODEL = "pose_landmarker_full.task"
     }
 }

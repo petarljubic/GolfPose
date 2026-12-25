@@ -2,23 +2,42 @@
 <resources>
     <string name="golf_set">Save setup</string>
     <string name="golf_switch">Switch camera</string>
+    <string name="golf_history">Swing history</string>
+    <string name="golf_navigate_back">Back</string>
+
+    <string name="golf_need_camera">GolfPose needs the camera to follow your head.</string>
+    <string name="golf_open_settings">Open settings</string>
+
     <string name="golf_idle">Tap “Save setup” to start</string>
-    <string name="golf_need_camera">The app needs camera permission</string>
     <string name="golf_no_body">Can’t see your head and feet</string>
     <string name="golf_hold">Hold still…</string>
     <string name="golf_countdown">Get into position: %1$d</string>
     <string name="golf_feet_moved">Your feet moved. Save your setup again.</string>
-    <string name="golf_back">Away from target: %1$d%%</string>
-    <string name="golf_forward">Toward target: %1$d%%</string>
-    <string name="golf_up">Up: %1$d%%</string>
-    <string name="golf_down">Down: %1$d%%</string>
     <string name="golf_error">Error: %1$s</string>
-    <string name="golf_swing">Swing %1$d</string>
-    <string name="golf_swing_steady">Head steady</string>
-    <string name="golf_swing_moved">Head moved too much</string>
+
+    <string name="golf_back">Away from target</string>
+    <string name="golf_forward">Toward target</string>
+    <string name="golf_up">Up</string>
+    <string name="golf_down">Down</string>
+    <string name="golf_percent">%1$d%%</string>
+    <string name="golf_peak">%1$d%%, %2$s</string>
+
+    <string name="golf_last_swing">Last swing</string>
+    <string name="golf_swing_steady">Steady</string>
+    <string name="golf_swing_moved">Moved too much</string>
+    <string name="golf_swing_unknown">Not measured</string>
     <string name="golf_swing_no_head">Couldn’t see your head well enough</string>
     <string name="golf_phase_backswing">in the backswing</string>
     <string name="golf_phase_top">at the top</string>
     <string name="golf_phase_downswing">in the downswing</string>
     <string name="golf_phase_impact">around impact</string>
+
+    <string name="golf_history_empty">No swings yet. Your swings appear here after you hit a shot.</string>
+    <string name="golf_history_total">Swings</string>
+    <string name="golf_history_steady">Steady, last %1$d</string>
+    <string name="golf_today">Today</string>
+    <string name="golf_delete">Delete swing</string>
+    <string name="golf_delete_question">Delete this swing?</string>
+    <string name="golf_delete_confirm">Delete</string>
+    <string name="golf_cancel">Cancel</string>
 </resources>
