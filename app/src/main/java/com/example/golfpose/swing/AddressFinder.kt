@@ -1,19 +1,23 @@
 package com.example.golfpose.swing
 
-internal class AddressFinder {
+/** With [startsAtAddress], the first position counts as the address even without a long enough pause. */
+internal class AddressFinder(private var startsAtAddress: Boolean = false) {
 
     private val recent = ArrayDeque<Hands>()
     private var address: Hands? = null
+    private var opening: Hands? = null
 
     fun reset() {
         recent.clear()
         address = null
+        opening = null
     }
 
     fun keepAddressAfterWaggle() = recent.clear()
 
     fun addressIfTakeawayStarted(hands: Hands): Hands? {
         remember(hands)
+        followOpening(hands)
         if (isStill()) {
             address = hands.takeIf(::isLowEnoughForAddress)
             return null
@@ -34,6 +38,19 @@ internal class AddressFinder {
         while (recent.size > 2 && recent[1].time <= hands.time - STILL_MS) recent.removeFirst()
     }
 
+    private fun followOpening(hands: Hands) {
+        if (startsAtAddress) {
+            startsAtAddress = false
+            opening = hands.takeIf(::isLowEnoughForAddress)
+        }
+        val start = opening ?: return
+        if (hands.distanceTo(start) < MAX_STILL_MOVEMENT) {
+            address = Hands(hands.time, start.toward, start.up)
+        } else {
+            opening = null
+        }
+    }
+
     private fun isLowEnoughForAddress(hands: Hands) = hands.up < MAX_ADDRESS_HEIGHT
 
     private fun isStill() = recent.last().time - recent.first().time >= STILL_MS &&
@@ -44,10 +61,11 @@ internal class AddressFinder {
 
     private companion object {
         const val STILL_MS = 400L
-        const val MAX_ADDRESS_HEIGHT = 0.65f
         const val TAKEAWAY_DISTANCE = 0.10f
     }
 }
+
+internal const val MAX_ADDRESS_HEIGHT = 0.65f
 
 internal const val MAX_STILL_MOVEMENT = 0.05f
 

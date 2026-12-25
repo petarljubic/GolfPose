@@ -103,10 +103,11 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 
 - Live swings are not recorded, so only videos you filmed yourself can be looked at again.
 - Slow-motion videos usually will not work, because the swing seems to take too long.
-- A video needs about half a second of standing still before the swing. All swings in it should face the same way.
+- If a video starts less than about 0.2 seconds before the swing, the swing is found but the head is not measured. Later swings in the same video need about half a second of standing still first, and all swings should face the same way.
 - Analysis can take longer than the video itself, so trim long videos first.
-- The side-view warning for videos uses an estimated limit.
-- Swing detection has been tested with simulated swings and a video of a drawn golfer, not yet with real ones. Its limits may need tuning.
+- Swing detection has been tested on 17 short real videos of one right-handed golfer, not yet live on the phone. It found all 13 swings at normal speed and counted nothing that was not a swing, but it missed all 4 in slow motion. Impact was within 70 ms, or 100 ms when the video started during the backswing. The same videos were used to improve the app, so expect new ones to do a little worse.
+- The side-view warning for videos has not been tested on a real video from the side.
+- At impact the hands are often too blurry to follow exactly. The head is followed better.
 - Chips, short pitches and slow rehearsals are not counted. Full-speed practice swings are.
 - Live warnings can still sound in the follow-through, even though the summary ignores it.
 - It tracks the head relative to the feet. It does not analyse the club, the ball or the rest of the swing.

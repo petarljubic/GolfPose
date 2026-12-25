@@ -26,7 +26,7 @@
     <string name="golf_swing_steady">Steady</string>
     <string name="golf_swing_moved">Moved too much</string>
     <string name="golf_swing_unknown">Not measured</string>
-    <string name="golf_swing_no_head">Couldn’t see your head well enough</string>
+    <string name="golf_swing_no_head">Couldn’t measure your head. Keep it in view, and stand still before you swing.</string>
     <string name="golf_phase_backswing">in the backswing</string>
     <string name="golf_phase_top">at the top</string>
     <string name="golf_phase_downswing">in the downswing</string>

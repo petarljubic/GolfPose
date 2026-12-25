@@ -24,27 +24,37 @@ fun analyzeRecording(frames: List<PoseFrame>): RecordingAnalysis {
         .map { it to findSwings(frames, bodyHeight, SwayTracker(it).targetSign(mirrored = false)) }
         .maxBy { (_, swings) -> swings.size }
 
+    val addresses = swings.map { it.setupTimes() }
     return RecordingAnalysis(
         swings.map { RecordedSwing(it, measureHead(frames, it, leftHanded)) },
-        RecordingProblem.FILMED_FROM_THE_SIDE.takeIf { isFilmedFromTheSide(frames, bodyHeight) },
+        RecordingProblem.FILMED_FROM_THE_SIDE.takeIf { isFilmedFromTheSide(frames, addresses, bodyHeight) },
     )
 }
 
 private fun findSwings(frames: List<PoseFrame>, bodyHeight: Float, targetSign: Float): List<SwingTimes> {
-    val finder = SwingFinder()
-    return frames.mapNotNull {
+    fun find(finder: SwingFinder, part: List<PoseFrame>) = part.mapNotNull {
         finder.update(it.timeMs, it.points?.hands(it.timeMs, bodyHeight, targetSign))
     }
+    val swings = find(SwingFinder(), frames)
+
+    // People often trim a video to just before the swing, which leaves no pause to find.
+    val firstAddress = swings.firstOrNull()?.addressMs ?: Long.MAX_VALUE
+    val opening = find(SwingFinder(startsAtAddress = true), frames.takeWhile { it.timeMs < firstAddress })
+    return opening.take(1) + swings
 }
 
 private fun measureHead(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: Boolean): HeadSummary? {
-    val setupStart = swing.addressMs - ADDRESS_MS
-    val tracker = SwayTracker(leftHanded, countdownMs = 0, captureMs = SETUP_CAPTURE_MS)
+    val setupTimes = swing.setupTimes()
+    val setupStart = frames.first { it.timeMs in setupTimes }.timeMs
+    val captureMs = minOf(SETUP_CAPTURE_MS, swing.addressMs - setupStart - ONE_FRAME_MS)
+    if (captureMs < MIN_SETUP_CAPTURE_MS) return null
+
+    val tracker = SwayTracker(leftHanded, countdownMs = 0, captureMs = captureMs)
     tracker.startSetup(setupStart)
     fun states(times: LongRange) = frames.filter { it.timeMs in times }
         .map { it.timeMs to tracker.update(it.points, it.timeMs, mirrored = false) }
 
-    val setup = states(setupStart..swing.addressMs)
+    val setup = states(setupTimes)
     if (setup.lastOrNull()?.second !is SwayState.Tracking) return null
 
     val head = HeadRecorder()
@@ -52,10 +62,23 @@ private fun measureHead(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: 
     return head.summarize(swing)
 }
 
-private fun isFilmedFromTheSide(frames: List<PoseFrame>, bodyHeight: Float): Boolean {
-    val shoulderWidth = median(frames.mapNotNull { it.shoulderWidth() }) ?: return false
+private fun SwingTimes.setupTimes() = addressMs - ADDRESS_MS..addressMs
+
+/** Uses the address positions if there are any, because the shoulders turn during a swing. */
+private fun isFilmedFromTheSide(
+    frames: List<PoseFrame>,
+    addresses: List<LongRange>,
+    bodyHeight: Float,
+): Boolean {
+    val atAddress = frames.filter { frame ->
+        if (addresses.isEmpty()) frame.hasLowHands(bodyHeight) else addresses.any { frame.timeMs in it }
+    }
+    val shoulderWidth = median(atAddress.mapNotNull { it.shoulderWidth() }) ?: return false
     return shoulderWidth < MIN_FACE_ON_SHOULDER_WIDTH * bodyHeight
 }
+
+private fun PoseFrame.hasLowHands(bodyHeight: Float) =
+    points?.hands(timeMs, bodyHeight, targetSign = 1f)?.let { it.up < MAX_ADDRESS_HEIGHT } == true
 
 private fun PoseFrame.bodyHeight(): Float? {
     val ears = points?.earsOrNull() ?: return null
@@ -73,4 +96,6 @@ private fun median(values: List<Float>) = values.sorted().getOrNull(values.size 
 
 private const val ADDRESS_MS = 400L
 private const val SETUP_CAPTURE_MS = 250L
+private const val MIN_SETUP_CAPTURE_MS = 130L
+private const val ONE_FRAME_MS = 34L
 private const val MIN_FACE_ON_SHOULDER_WIDTH = 0.12f

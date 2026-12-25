@@ -32,7 +32,7 @@ internal class Simulation(
     targetIsLeft: Boolean = false,
     private val handsVisible: (Long) -> Boolean = { true },
     private val headVisible: (Long) -> Boolean = { true },
-    private val shoulderWidth: Float = 0.24f,
+    private val shoulderWidth: (Long) -> Float = { 0.24f },
 ) {
     private val sign = if (targetIsLeft) -1f else 1f
 
@@ -52,8 +52,8 @@ internal class Simulation(
                 BodyPoint(500 + sign * toward * 400, 900 - up * 400, if (visible) 1f else 0f)
         }
         for (i in 7..8) put(i, -mix { it.back }, 1 + mix { it.rise }, headVisible(t))
-        put(11, shoulderWidth / 2, 0.85f)
-        put(12, -shoulderWidth / 2, 0.85f)
+        put(11, shoulderWidth(t) / 2, 0.85f)
+        put(12, -shoulderWidth(t) / 2, 0.85f)
         for (i in 15..16) put(i, mix { it.toward }, mix { it.up }, handsVisible(t))
         for (i in 27..28) put(i, 0f, 0f)
         return points

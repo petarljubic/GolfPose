@@ -1,8 +1,8 @@
 package com.example.golfpose.swing
 
-internal class SwingFinder {
+internal class SwingFinder(startsAtAddress: Boolean = false) {
 
-    private val addressFinder = AddressFinder()
+    private val addressFinder = AddressFinder(startsAtAddress)
     private var attempt: SwingAttempt? = null
 
     val isFollowingSwing get() = attempt != null

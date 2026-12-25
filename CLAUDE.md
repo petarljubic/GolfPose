@@ -14,6 +14,9 @@ Run from the repo root in Git Bash.
 - **After UI changes (1-2 minutes):** run `scripts/emulator.sh` in the background, then
   `scripts/screens.sh`. It runs the screen tests and refreshes `docs/screenshots`. Look at the
   images. Finish with `scripts/emulator.sh stop`.
+- **After changes to swing finding:** read the output of `RealSwingsTest`, not only pass or fail. New
+  videos: `scripts/videos.sh <folder>` with the emulator running (minutes, so in the background), then
+  add the answers to `private/swings/expected.csv` before looking at the app's result.
 - **After dependency or serialization changes:** also `./gradlew assembleRelease`, because only
   the release build shrinks code.
 
@@ -42,12 +45,14 @@ swings) → `history` (saves them). `PracticeViewModel` is the only place that c
 - `SwayTracker` and `SwingDetector` are not thread safe. MediaPipe answers on its own thread, so
   results go through `viewModelScope` first.
 - Live swings use the saved setup (`SwingDetector`), recorded ones their own address position
-  (`analyzeRecording`). Both share `SwingFinder`, so a changed limit affects both.
+  (`analyzeRecording`). Both share `SwingFinder`, so a changed limit affects both. Only recordings
+  accept a swing right at the start without a pause.
 - `@SerialName` values in saved swings are the file format. Don't change them. Give new fields a
   default value.
 - The Compose BOM is held at 2026.09.00, because 2026.12.00 needs compileSdk 37.1.
-- Swing limits are only tuned on simulated swings. Never report detection as working on real swings
-  without evidence from one.
+- `RealSwingsTest` compares the app with hand-written answers for real videos of the user. The data is
+  in `private/`, which Git ignores: never commit it, the repo is public. It covers one golfer and no
+  live camera, so don't claim more than that.
 
 ## How to work here
 
