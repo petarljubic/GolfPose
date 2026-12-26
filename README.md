@@ -121,6 +121,8 @@ Open the project in Android Studio and run the `app` configuration, or use the c
 
 On Windows, use `gradlew.bat installDebug`.
 
+Check the code style with `./gradlew ktlintCheck`, and fix most problems with `./gradlew ktlintFormat`. GitHub runs the style check, build, unit tests and Android lint on every pull request. It cannot run the test with real swings, because those videos are private, or the screen tests.
+
 Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator). On Windows, in Git Bash, `scripts/emulator.sh` starts a temporary emulator and `scripts/screens.sh` runs the screen tests and updates the screenshots above.
 
 ## Current limitations

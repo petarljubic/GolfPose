@@ -38,7 +38,41 @@ android {
     }
 }
 
+val ktlint = configurations.create("ktlint")
+
+val kotlinFiles = arrayOf("*.kts", "app/*.kts", "app/src/**/*.kt")
+
+val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
+    description = "Checks the Kotlin code style."
+    val report = layout.buildDirectory.file("reports/ktlint.txt")
+    val checked = files(fileTree(rootDir) { include(*kotlinFiles) }, rootProject.file(".editorconfig"))
+    inputs.files(checked).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(report)
+    runKtlint("--reporter=plain", "--reporter=plain,output=${report.get().asFile}")
+}
+
+tasks.register<JavaExec>("ktlintFormat") {
+    description = "Fixes the Kotlin code style where possible."
+    runKtlint("--format")
+}
+
+fun JavaExec.runKtlint(vararg options: String) {
+    group = "verification"
+    classpath = ktlint
+    mainClass = "io.github.ktlint.core.Main"
+    workingDir = rootDir
+    args(*options, *kotlinFiles)
+}
+
+tasks.named("check") { dependsOn(ktlintCheck) }
+
+// ArchitectureTest reads the source files, so an old result is only valid while they stay the same.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/java").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
+    "ktlint"(libs.ktlint.cli)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -55,6 +89,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.junit)
+    testImplementation(libs.konsist)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

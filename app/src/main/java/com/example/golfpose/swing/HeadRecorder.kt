@@ -18,7 +18,9 @@ internal class HeadRecorder {
 
     fun summarize(swing: SwingTimes): SwingSummary {
         val untilImpact = samples.filter { it.time <= swing.impactMs }
-        if (untilImpact.size < MIN_FRAMES) return SwingSummary(null, keyMoments(swing, samples, faultMs = null), swing.tempo)
+        if (untilImpact.size < MIN_FRAMES) {
+            return SwingSummary(null, keyMoments(swing, samples, faultMs = null), swing.tempo)
+        }
 
         val swayed = untilImpact.any { it.state.warnSway }
         val rose = untilImpact.any { it.state.warnRise }

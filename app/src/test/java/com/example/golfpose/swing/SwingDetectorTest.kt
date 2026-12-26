@@ -53,9 +53,11 @@ class SwingDetectorTest {
 
     @Test
     fun worksForBothHandsAndCameras() {
-        for (left in listOf(false, true)) for (mirrored in listOf(false, true)) {
-            val result = run(swing(topBack = 0.08f), leftHanded = left, mirrored = mirrored).single()
-            assertEquals(0.08f, result.head!!.awayFromTarget.value, 0.01f)
+        for (left in listOf(false, true)) {
+            for (mirrored in listOf(false, true)) {
+                val result = run(swing(topBack = 0.08f), leftHanded = left, mirrored = mirrored).single()
+                assertEquals(0.08f, result.head!!.awayFromTarget.value, 0.01f)
+            }
         }
     }
 

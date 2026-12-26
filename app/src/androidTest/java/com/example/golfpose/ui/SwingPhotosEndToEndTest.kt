@@ -48,7 +48,8 @@ class SwingPhotosEndToEndTest {
             assertTrue("${photo.moment} has a head mark", photo.head != null)
             val image = BitmapFactory.decodeByteArray(photo.jpeg, 0, photo.jpeg.size)
             val difference = { ms: Long -> difference(image, GolferDrawing.at(ms)) }
-            assertTrue("${photo.moment} is the right image", difference(moment.timeMs) < difference(moment.timeMs + 300))
+            val isRightImage = difference(moment.timeMs) < difference(moment.timeMs + 300)
+            assertTrue("${photo.moment} is the right image", isRightImage)
         }
     }
 
@@ -77,11 +78,16 @@ class SwingPhotosEndToEndTest {
 
     private fun difference(a: Bitmap, b: Bitmap): Long {
         var sum = 0L
-        for (x in 0 until a.width step 6) for (y in 0 until a.height step 6) {
-            for (shift in listOf(0, 8, 16)) sum += abs((a.getPixel(x, y) shr shift and 0xFF) - (b.getPixel(x, y) shr shift and 0xFF))
+        for (x in 0 until a.width step 6) {
+            for (y in 0 until a.height step 6) {
+                sum += difference(a.getPixel(x, y), b.getPixel(x, y))
+            }
         }
         return sum
     }
+
+    private fun difference(a: Int, b: Int) =
+        listOf(0, 8, 16).sumOf { shift -> abs((a shr shift and 0xFF) - (b shr shift and 0xFF)) }
 
     private companion object {
         const val FRAME_MS = 33L

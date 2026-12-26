@@ -73,7 +73,7 @@ internal class SwingAttempt(private val address: Hands, takeaway: Hands) {
         !isLifted(peakUp) && hands.distanceTo(address) < MAX_STILL_MOVEMENT
 
     private fun isTooSlow(hands: Hands) = hands.time - address.time > MAX_BACKSWING_MS ||
-        isLifted(peakUp) && hands.time - lastTimeNearTop > MAX_FULL_SPEED_DOWNSWING_MS
+        (isLifted(peakUp) && hands.time - lastTimeNearTop > MAX_FULL_SPEED_DOWNSWING_MS)
 
     private companion object {
         const val MIN_FULL_SWING_LIFT = 0.25f

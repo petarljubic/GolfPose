@@ -9,7 +9,7 @@ tell you quickly.
 Run from the repo root in Git Bash.
 
 - **After every change (seconds when warm):**
-  `./gradlew assembleDebug testDebugUnitTest lintDebug --continue --console=plain 2>&1 | grep -E '^e: |^w: |FAILED|BUILD'`
+  `./gradlew ktlintFormat -q >/dev/null 2>&1; ./gradlew ktlintCheck assembleDebug testDebugUnitTest lintDebug --continue --console=plain 2>&1 | grep -E '^e: |^w: |FAILED|BUILD|standard:'`
 - **One test class while iterating:** `./gradlew testDebugUnitTest --tests '*SwingDetectorTest'`
 - **After UI changes (1-2 minutes):** run `scripts/emulator.sh` in the background, then
   `scripts/screens.sh`. It runs the screen tests and refreshes `docs/screenshots`. Look at the
@@ -29,6 +29,7 @@ Data flows one way: `pose` (camera, body points) → `sway` (head against setup)
 swings) → `history` (saves them). `PracticeViewModel` is the only place that connects them live. Video files go
 `video` (frames to body points) → `analyzeRecording` in `swing`, connected by `VideoViewModel`.
 
+- `ArchitectureTest` checks which packages may use each other. Change its rules only on purpose.
 - `sway`, `swing` and `history` stay free of Android imports, so their tests run in seconds. Put
   new logic there, not in view models or composables.
 - Screens are split into a `...Route` (view model) and a stateless composable that takes plain

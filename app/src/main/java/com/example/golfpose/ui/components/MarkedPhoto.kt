@@ -27,5 +27,9 @@ fun MarkedPhoto(image: ImageBitmap, head: HeadMark?, description: String, modifi
 private fun DrawScope.drawMark(head: HeadMark, image: FitCenterScaling) {
     val setup = image.point(head.setupX, head.setupY)
     val radius = head.bodyHeight * image.scale * HEAD_RADIUS
-    if (head.tooMuch) drawMovedHead(setup, image.point(head.headX, head.headY), radius) else drawSteadyHead(setup, radius)
+    if (head.tooMuch) {
+        drawMovedHead(setup, image.point(head.headX, head.headY), radius)
+    } else {
+        drawSteadyHead(setup, radius)
+    }
 }
