@@ -1,44 +1,51 @@
 package com.example.golfpose.swing
 
+import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.pose.earsOrNull
 import com.example.golfpose.sway.SwayState
 import kotlin.math.abs
 
 internal class HeadRecorder {
 
-    private class Sample(val time: Long, val state: SwayState.Tracking)
-
-    private val samples = mutableListOf<Sample>()
+    private val samples = mutableListOf<HeadSample>()
 
     fun reset() = samples.clear()
 
-    fun add(time: Long, state: SwayState) {
-        if (state is SwayState.Tracking && !state.feetMoved) samples += Sample(time, state)
+    fun add(frame: PoseFrame, state: SwayState) {
+        if (state !is SwayState.Tracking || state.feetMoved) return
+        samples += HeadSample(frame.timeMs, state, frame.points?.earsOrNull())
     }
 
-    fun summarize(swing: SwingTimes): HeadSummary? {
+    fun summarize(swing: SwingTimes): SwingSummary {
         val untilImpact = samples.filter { it.time <= swing.impactMs }
-        if (untilImpact.size < MIN_FRAMES) return null
+        if (untilImpact.size < MIN_FRAMES) return SwingSummary(null, keyMoments(swing, samples, faultMs = null))
 
         val swayed = untilImpact.any { it.state.warnSway }
         val rose = untilImpact.any { it.state.warnRise }
         val away = untilImpact.peakSample(swayed) { it.awayFromTarget }
         val rise = untilImpact.peakSample(rose) { it.rise }
-        return HeadSummary(
+        val summary = HeadSummary(
             awayFromTarget = HeadPeak(away.state.awayFromTarget, phase(away.time, swing)),
             rise = HeadPeak(rise.state.rise, phase(rise.time, swing)),
             tooMuch = swayed || rose,
         )
+        val faultMs = when (summary.mainFault()) {
+            HeadFault.SWAY -> away.time
+            HeadFault.LIFT -> rise.time
+            null -> null
+        }
+        return SwingSummary(summary, keyMoments(swing, samples, faultMs))
     }
 
-    private fun List<Sample>.peakSample(
+    private fun List<HeadSample>.peakSample(
         causedWarning: Boolean,
         value: (SwayState.Tracking) -> Float,
     ) = if (causedWarning) largestInWarningDirection(value) else largestInAnyDirection(value)
 
-    private fun List<Sample>.largestInWarningDirection(value: (SwayState.Tracking) -> Float) =
+    private fun List<HeadSample>.largestInWarningDirection(value: (SwayState.Tracking) -> Float) =
         maxBy { value(it.state) }
 
-    private fun List<Sample>.largestInAnyDirection(value: (SwayState.Tracking) -> Float) =
+    private fun List<HeadSample>.largestInAnyDirection(value: (SwayState.Tracking) -> Float) =
         maxBy { abs(value(it.state)) }
 
     private fun phase(time: Long, swing: SwingTimes) = when {

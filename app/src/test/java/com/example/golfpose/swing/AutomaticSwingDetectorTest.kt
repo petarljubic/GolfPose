@@ -62,6 +62,33 @@ class AutomaticSwingDetectorTest {
     }
 
     @Test
+    fun marksTheHeadAtAddressFurthestMovementAndImpact() {
+        val (address, furthest, impact) = run(Simulation().film(swing(topBack = 0.15f))).single().moments
+        assertEquals(
+            listOf(SwingMoment.ADDRESS, SwingMoment.FURTHEST, SwingMoment.IMPACT),
+            listOf(address, furthest, impact).map { it.moment },
+        )
+        assertTrue(address.timeMs < furthest.timeMs && furthest.timeMs < impact.timeMs)
+        assertEquals(500f, address.head!!.headX, 1f)
+        assertEquals(500f - 0.15f * 400, furthest.head!!.headX, 4f)
+        assertEquals(500f, furthest.head.setupX, 1f)
+        assertTrue(furthest.head.tooMuch)
+    }
+
+    @Test
+    fun aSteadySwingIsMarkedAtTheTop() {
+        val moments = run(Simulation().film(swing())).single().moments
+        assertEquals(listOf(SwingMoment.ADDRESS, SwingMoment.TOP, SwingMoment.IMPACT), moments.map { it.moment })
+        assertFalse(moments.any { it.head!!.tooMuch })
+    }
+
+    @Test
+    fun keepsTheMomentsOfASwingWithoutAMeasuredHead() {
+        val moments = run(Simulation(headVisible = { it < 1_100 }).film(swing())).single().moments
+        assertEquals(3, moments.size)
+    }
+
+    @Test
     fun ignoresHeadMovementAfterImpact() {
         val result = run(Simulation().film(swing(finishRise = 0.2f))).single()
         assertFalse(result.head!!.tooMuch)

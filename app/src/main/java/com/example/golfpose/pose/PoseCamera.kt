@@ -15,6 +15,7 @@ import java.util.concurrent.Executors
 @MainThread
 class PoseCamera(
     private val context: Context,
+    private val images: RecentImages,
     private val onFrame: (PoseFrame) -> Unit,
     private val onError: (Exception) -> Unit,
 ) : AutoCloseable {
@@ -31,7 +32,7 @@ class PoseCamera(
         val cameras = ProcessCameraProvider.awaitInstance(context).also { provider = it }
         val useFront = cameras.hasCamera(selector(preferFront)) == preferFront
         val poseAnalyzer = analyzer
-            ?: PoseAnalyzer(context, onFrame, onError).also { analyzer = it }
+            ?: PoseAnalyzer(context, images, onFrame, onError).also { analyzer = it }
 
         cameras.unbindAll()
         poseAnalyzer.mirrored = useFront
@@ -46,6 +47,7 @@ class PoseCamera(
 
     fun stop() {
         provider?.unbindAll()
+        images.clear()
     }
 
     override fun close() {

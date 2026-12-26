@@ -11,9 +11,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.viewModelScope
 import com.example.golfpose.GolfPoseApplication
-import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.pose.PoseCamera
 import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.pose.RecentImages
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.LivePractice
 import com.example.golfpose.swing.SwingSummary
@@ -35,9 +35,11 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
     private var leftHanded = settings.read().leftHanded
     private var practice = LivePractice(leftHanded)
     private val sounds = SoundCues()
-    private val history = (application as GolfPoseApplication).history
+    private val images = RecentImages()
+    private val saver = with(application as GolfPoseApplication) { SwingSaver(history, photos, images) }
     private val camera = PoseCamera(
         context = application,
+        images = images,
         // The pose model answers on its own thread.
         onFrame = { frame -> viewModelScope.launch { onFrame(frame) } },
         onError = { error -> viewModelScope.launch { showError(error) } },
@@ -51,6 +53,7 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
     fun useSavedSettings() {
         val saved = settings.read()
         sounds.settings = saved
+        images.isOn = saved.swingPhotos
         if (saved.leftHanded == leftHanded) return
         leftHanded = saved.leftHanded
         startAgain()
@@ -95,7 +98,7 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
 
     private fun save(swing: SwingSummary) = viewModelScope.launch {
         try {
-            history.add(SwingRecord(System.currentTimeMillis(), swing.head))
+            saver.save(swing, System.currentTimeMillis())
         } catch (e: IOException) {
             showError(e)
         }

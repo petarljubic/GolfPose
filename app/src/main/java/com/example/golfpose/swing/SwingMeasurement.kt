@@ -16,11 +16,11 @@ internal class SwingMeasurement(
 
     fun follow(frame: PoseFrame): SwayState {
         val state = tracker?.update(frame.points, frame.timeMs, mirrored) ?: return SwayState.NoSetup
-        head.add(frame.timeMs, state)
+        head.add(frame, state)
         return state
     }
 
-    fun summarize(swing: SwingTimes): HeadSummary? = if (tracker == null) null else head.summarize(swing)
+    fun summarize(swing: SwingTimes): SwingSummary = head.summarize(swing)
 
     private fun trackerWithSetup(setup: List<PoseFrame>, addressMs: Long, leftHanded: Boolean): SwayTracker? {
         val start = setup.firstOrNull()?.timeMs ?: return null

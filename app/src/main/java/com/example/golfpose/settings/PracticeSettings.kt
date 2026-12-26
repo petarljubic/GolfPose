@@ -7,6 +7,7 @@ data class PracticeSettings(
     val leftHanded: Boolean = false,
     val soundOn: Boolean = true,
     val beepDuringSwing: Boolean = false,
+    val swingPhotos: Boolean = false,
 )
 
 class SettingsStore(private val preferences: SharedPreferences) {
@@ -17,6 +18,7 @@ class SettingsStore(private val preferences: SharedPreferences) {
             leftHanded = preferences.getBoolean(LEFT_HANDED, default.leftHanded),
             soundOn = preferences.getBoolean(SOUND_ON, default.soundOn),
             beepDuringSwing = preferences.getBoolean(BEEP_DURING_SWING, default.beepDuringSwing),
+            swingPhotos = preferences.getBoolean(SWING_PHOTOS, default.swingPhotos),
         )
     }
 
@@ -24,11 +26,13 @@ class SettingsStore(private val preferences: SharedPreferences) {
         putBoolean(LEFT_HANDED, settings.leftHanded)
         putBoolean(SOUND_ON, settings.soundOn)
         putBoolean(BEEP_DURING_SWING, settings.beepDuringSwing)
+        putBoolean(SWING_PHOTOS, settings.swingPhotos)
     }
 
     private companion object {
         const val LEFT_HANDED = "leftHanded"
         const val SOUND_ON = "soundOn"
         const val BEEP_DURING_SWING = "beepDuringSwing"
+        const val SWING_PHOTOS = "swingPhotos"
     }
 }

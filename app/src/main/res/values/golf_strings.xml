@@ -10,6 +10,16 @@
     <string name="golf_sound_off_hint">Results only show on screen.</string>
     <string name="golf_beep_during_swing">Beep during the swing</string>
     <string name="golf_beep_hint">Warns you as soon as your head moves too far.</string>
+    <string name="golf_photos">Swing photos</string>
+    <string name="golf_photos_off_hint">Saves three photos of each swing to look at later.</string>
+    <string name="golf_photos_on_hint">Saved only on this phone, for your latest %1$d swings.</string>
+    <string name="golf_photos_question">Save swing photos?</string>
+    <string name="golf_photos_info">GolfPose saves three photos of each swing: before it starts, at the top or where your head moved furthest, and at impact.\n\nThe photos stay on this phone. They aren’t uploaded, added to your gallery or included in backups. Only your latest %1$d swings keep them.\n\nPeople behind you may be in the picture.</string>
+    <string name="golf_photos_turn_on">Turn on</string>
+    <string name="golf_photos_delete_question">Delete the saved photos too?</string>
+    <string name="golf_photos_delete_info">Your swing history stays.</string>
+    <string name="golf_photos_delete">Delete photos</string>
+    <string name="golf_photos_keep">Keep photos</string>
     <string name="golf_start_practice">Start practice</string>
 
     <string name="golf_set">Save setup</string>
@@ -51,6 +61,13 @@
     <string name="golf_history_empty">No swings yet. Your swings appear here after you hit a shot.</string>
     <string name="golf_history_total">Swings</string>
     <string name="golf_history_steady">Steady, last %1$d</string>
+    <string name="golf_details">Show swing details</string>
+    <string name="golf_day_time">%1$s, %2$s</string>
+    <string name="golf_limit">Limit %1$d%%</string>
+    <string name="golf_no_limit">No limit in this direction</string>
+    <string name="golf_photos_none">No photos of this swing. You can turn on swing photos on the start screen.</string>
+    <string name="golf_photo_of">Photo of your swing: %1$s</string>
+    <string name="golf_moment_furthest">Furthest</string>
     <string name="golf_today">Today</string>
     <string name="golf_delete">Delete swing</string>
     <string name="golf_delete_question">Delete this swing?</string>

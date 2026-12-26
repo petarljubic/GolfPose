@@ -12,6 +12,7 @@ import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 
 class PoseAnalyzer(
     context: Context,
+    private val images: RecentImages,
     private val onFrame: (PoseFrame) -> Unit,
     private val onError: (Exception) -> Unit,
 ) : ImageAnalysis.Analyzer, AutoCloseable {
@@ -42,6 +43,7 @@ class PoseAnalyzer(
         } catch (e: RuntimeException) {
             onError(e)
         }
+        images.add(upright, time)
     }
 
     private fun ImageProxy.toUprightBitmap(): Bitmap {

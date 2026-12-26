@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
@@ -25,7 +26,7 @@ fun PoseOverlay(
     Canvas(modifier) {
         val frame = readFrame() ?: return@Canvas
         val sway = readSway()
-        val image = FitCenterScaling(frame, size.width, size.height)
+        val image = FitCenterScaling(frame.imageWidth, frame.imageHeight, size)
         frame.points?.let { drawSkeleton(it, image) }
         when {
             sway is SwayState.Tracking && !sway.feetMoved -> drawHead(sway, frame, image)
@@ -34,10 +35,10 @@ fun PoseOverlay(
     }
 }
 
-private class FitCenterScaling(frame: PoseFrame, width: Float, height: Float) {
-    val scale = min(width / frame.imageWidth, height / frame.imageHeight)
-    private val left = (width - frame.imageWidth * scale) / 2
-    private val top = (height - frame.imageHeight * scale) / 2
+internal class FitCenterScaling(imageWidth: Int, imageHeight: Int, space: Size) {
+    val scale = min(space.width / imageWidth, space.height / imageHeight)
+    private val left = (space.width - imageWidth * scale) / 2
+    private val top = (space.height - imageHeight * scale) / 2
 
     fun point(x: Float, y: Float) = Offset(left + x * scale, top + y * scale)
     fun point(p: BodyPoint) = point(p.x, p.y)
@@ -77,7 +78,7 @@ private fun DrawScope.drawReadyHead(frame: PoseFrame, image: FitCenterScaling) {
 }
 
 /** As a part of the ear-to-ankle height. */
-private const val HEAD_RADIUS = 0.11f
+internal const val HEAD_RADIUS = 0.11f
 
 private val BONES = with(MediaPipeLandmark) {
     listOf(
