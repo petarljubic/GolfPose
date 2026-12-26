@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.LinearProgressIndicator
@@ -89,7 +90,11 @@ private fun Progress(progress: Float, onCancel: () -> Unit) {
         stringResource(R.string.golf_video_analyzing, (progress * 100).toInt()),
         style = MaterialTheme.typography.bodyLarge,
     )
-    LinearProgressIndicator({ progress }, Modifier.fillMaxWidth())
+    LinearProgressIndicator(
+        { progress },
+        Modifier.fillMaxWidth().height(Spacing.small),
+        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+    )
     PrimaryButton(stringResource(R.string.golf_cancel), onCancel, Modifier.fillMaxWidth())
 }
 

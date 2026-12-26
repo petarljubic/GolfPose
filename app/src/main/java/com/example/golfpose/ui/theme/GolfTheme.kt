@@ -27,13 +27,13 @@ object Spacing {
 }
 
 private val lightColors = lightColorScheme(
-    primary = Color(0xFF125641),
+    primary = Color(0xFF15803D),
     onPrimary = Color.White,
     secondaryContainer = GolfColors.ink,
     onSecondaryContainer = Color.White,
     background = GolfColors.paper,
     onBackground = GolfColors.ink,
-    surface = Color(0xFFE9EEE5),
+    surface = Color.White,
     onSurface = GolfColors.ink,
     surfaceVariant = Color(0xFFDFE5DB),
     onSurfaceVariant = Color(0xFF59675F),
