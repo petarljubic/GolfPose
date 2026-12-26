@@ -7,6 +7,8 @@ internal class AddressFinder(private var startsAtAddress: Boolean = false) {
     private var address: Hands? = null
     private var opening: Hands? = null
 
+    val isAtAddress get() = address != null
+
     fun reset() {
         recent.clear()
         address = null

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.pose.MediaPipeLandmark
 import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.pose.anklesOrNull
 import com.example.golfpose.pose.earsOrNull
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.ui.theme.GolfColors
@@ -26,7 +27,10 @@ fun PoseOverlay(
         val sway = readSway()
         val image = FitCenterScaling(frame, size.width, size.height)
         frame.points?.let { drawSkeleton(it, image) }
-        if (sway is SwayState.Tracking && !sway.feetMoved) drawHead(sway, frame, image)
+        when {
+            sway is SwayState.Tracking && !sway.feetMoved -> drawHead(sway, frame, image)
+            sway is SwayState.Ready -> drawReadyHead(frame, image)
+        }
     }
 }
 
@@ -57,7 +61,7 @@ private fun DrawScope.drawSkeleton(points: List<BodyPoint>, image: FitCenterScal
 
 private fun DrawScope.drawHead(sway: SwayState.Tracking, frame: PoseFrame, image: FitCenterScaling) {
     val setup = image.point(sway.targetX, sway.targetY)
-    val radius = sway.bodyHeight * image.scale * 0.11f
+    val radius = sway.bodyHeight * image.scale * HEAD_RADIUS
     val ears = frame.points?.earsOrNull()
     if (sway.isWarning && ears != null) {
         drawMovedHead(setup, image.point(ears.x, ears.y), radius)
@@ -65,6 +69,15 @@ private fun DrawScope.drawHead(sway: SwayState.Tracking, frame: PoseFrame, image
         drawSteadyHead(setup, radius)
     }
 }
+
+private fun DrawScope.drawReadyHead(frame: PoseFrame, image: FitCenterScaling) {
+    val ears = frame.points?.earsOrNull() ?: return
+    val ankles = frame.points.anklesOrNull() ?: return
+    drawSteadyHead(image.point(ears.x, ears.y), (ankles.y - ears.y) * image.scale * HEAD_RADIUS)
+}
+
+/** As a part of the ear-to-ankle height. */
+private const val HEAD_RADIUS = 0.11f
 
 private val BONES = with(MediaPipeLandmark) {
     listOf(

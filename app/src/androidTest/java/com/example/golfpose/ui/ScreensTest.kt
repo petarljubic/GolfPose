@@ -55,9 +55,11 @@ class ScreensTest {
 
         compose.onNodeWithText("Right-handed").assertIsSelected()
         compose.onNodeWithText("Left-handed").performClick().assertIsSelected()
+        compose.onNodeWithText("Beep during the swing").performClick()
         compose.onNodeWithText("Sound alerts").performClick()
-        compose.onNodeWithText("Warnings only show on screen.").assertIsDisplayed()
-        assertEquals(PracticeSettings(leftHanded = true, soundOn = false), settings)
+        compose.onNodeWithText("Beep during the swing").assertDoesNotExist()
+        compose.onNodeWithText("Results only show on screen.").assertIsDisplayed()
+        assertEquals(PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true), settings)
     }
 
     @Test
@@ -75,7 +77,7 @@ class ScreensTest {
     fun practiceShowsLiveMovementAndLastSwing() {
         val sway = SwayState.Tracking(0.13f, 0.02f, false, true, false, 0f, 0f, 1f)
         compose.setContent {
-            GolfTheme(isCamera = true) { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}) }
+            GolfTheme(isCamera = true) { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}, {}) }
         }
         compose.onNodeWithText("13%").assertIsDisplayed()
         compose.onNodeWithText("12%").assertIsDisplayed()
@@ -84,9 +86,29 @@ class ScreensTest {
     }
 
     @Test
+    fun savedSetupCanBeClearedAgain() {
+        var state by mutableStateOf(PracticeState(sway = SwayState.Ready))
+        compose.setContent {
+            GolfTheme(isCamera = true) {
+                PracticeControls(
+                    state,
+                    onSaveSetup = { state = state.copy(usesSavedSetup = true) },
+                    onClearSetup = { state = state.copy(usesSavedSetup = false) },
+                    onSwitchCamera = {},
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Ready").assertIsDisplayed()
+        compose.onNodeWithText("Save setup").performClick()
+        compose.onNodeWithText("Clear saved setup").performClick()
+        compose.onNodeWithText("Save setup").assertIsDisplayed()
+    }
+
+    @Test
     fun practiceSaysWhenASwingWasNotMeasured() {
         val state = PracticeState(lastSwing = SwingSummary(null))
-        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}) } }
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}, {}) } }
         compose.onNodeWithText("Not measured").assertIsDisplayed()
     }
 

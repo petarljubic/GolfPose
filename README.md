@@ -2,7 +2,7 @@
 
 An Android app that helps me keep my head still while I hit golf shots.
 
-Put the phone in front of you and save your setup position. While you swing, the app follows your body through the camera, compares your head with where it started, and beeps if you sway or stand up too much.
+Put the phone in front of you and hit balls. The app follows your body through the camera, compares your head with where it was before each swing, and tells you with a sound whether you kept it still.
 
 > **Status:** early version, in active development.
 
@@ -18,11 +18,13 @@ Put the phone in front of you and save your setup position. While you swing, the
 ## What it does
 
 - Draws a live skeleton over the camera preview, using MediaPipe pose detection.
-- Shows how far your head has moved from its setup position: away from or toward the target, and up or down.
-- Turns the status panel red and plays an alert when your head moves too far.
+- Measures every swing against your own position just before it, so you can hit ball after ball without touching the phone.
+- Plays one sound for a steady swing and another when your head moved too much.
+- Shows how far your head has moved: away from or toward the target, and up or down.
+- Turns the status panel red when your head moves too far. It can also beep during the swing.
 - Marks where your head should be with green brackets. On a warning, red brackets show where your head is now, with an arrow from where it started.
 - Detects each full swing and names the problem in large text, such as “Head sway 12%, at the top”. Only movement before impact counts.
-- Notices when your feet have moved and asks you to save your setup again.
+- Can also measure against one saved setup. It then notices when your feet have moved and asks you to save it again.
 - Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
 - Remembers whether you swing left-handed or right-handed, and whether you want sound.
@@ -33,10 +35,13 @@ Put the phone in front of you and save your setup position. While you swing, the
 
 1. Stand the phone upright and steady, **facing you** (chest side, not down the target line). Your head and feet must both be visible.
 2. Choose **Left-handed** or **Right-handed**, and tap **Start practice**.
-3. Tap **Save setup**. You have 5 seconds to get into position.
-4. Hold still for about a second. A short beep means your setup is saved.
-5. Let your hands rest at the ball for about half a second, then swing. Listen for warnings.
-6. After the swing, read the summary at the bottom of the screen. It stays there until the next swing, so you can hit several shots from one setup.
+3. Let your hands rest at the ball for about half a second, then swing. You don't need to wait for the app, but the screen shows **Ready** when it has your position.
+4. Listen right after the hit: two short beeps mean your head stayed steady, one low buzz means it moved too much. No sound means the swing was not found or your head could not be measured.
+5. Walk to the next ball and swing again. The last result stays on the screen until the next swing.
+
+You can turn sounds off on the start screen, or add a **Beep during the swing**.
+
+If the app keeps missing your position, tap **Save setup**. You have 5 seconds to get into position, then hold still for about a second until you hear a beep. All swings are then measured against that setup, until you tap **Clear saved setup**.
 
 | Movement | Warning |
 | --- | --- |
@@ -44,7 +49,7 @@ Put the phone in front of you and save your setup position. While you swing, the
 | Head up | More than 5% |
 | Head toward the target, or down | Shown on screen, no warning |
 
-Percentages are relative to your ear-to-ankle height at setup, so they do not depend on how far you stand from the phone.
+Percentages are relative to your ear-to-ankle height before the swing, so they do not depend on how far you stand from the phone.
 
 ### Analyze a video
 
@@ -60,11 +65,11 @@ Video analysis works out by itself whether you swing left-handed or right-handed
 
 1. CameraX delivers frames, and MediaPipe Pose Landmarker finds 33 body points in each one.
 2. The head position is the midpoint of the ears, measured relative to the midpoint of the ankles. This cancels out small camera movements.
-3. During setup, the app takes the median position over about one second of standing still.
-4. After that, each frame is compared with the setup. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
+3. When your hands leave the ball, the app looks back at the moment you stood still and takes the median position as your setup.
+4. After that, each frame of the swing is compared with it. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
 5. Swings are found from the path of the wrists: still at address, up, quickly down past the address position, and up on the other side. Impact is estimated as the moment the hands pass their address position. Head movement after impact is left out of the summary, because the head should turn and rise there.
 
-For a video, the same steps run on every frame, up to about 60 per second, with no frames skipped to keep up. Each swing is measured against its own address position, just before the takeaway. The app looks for swings in both directions and keeps the one that fits, which covers left-handed golfers and mirrored videos.
+For a video, the same steps run on every frame, up to about 60 per second, with no frames skipped to keep up. The app looks for swings in both directions and keeps the one that fits, which covers left-handed golfers and mirrored videos.
 
 | Package | Role |
 | --- | --- |
@@ -83,7 +88,7 @@ For a video, the same steps run on every frame, up to about 60 per second, with 
 
 `sway`, `swing` and `history` do not depend on Android, so they can be tested on a computer.
 
-The warning limits and countdown are constructor parameters of `SwayTracker`.
+The warning limits are in [WarningLimits.kt](app/src/main/java/com/example/golfpose/sway/WarningLimits.kt).
 
 Pose detection runs on the phone, with the model bundled in the app. GolfPose does not save or upload any photos or video, and it only sees the videos you choose. The swing history holds only times and measurements, in the app's private storage. If Android backup is on, it is included in your device backup. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
 
@@ -115,7 +120,9 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 - The side-view warning for videos has not been tested on a real video from the side.
 - At impact the hands are often too blurry to follow exactly. The head is followed better.
 - Chips, short pitches and slow rehearsals are not counted. Full-speed practice swings are.
-- Live warnings can still sound in the follow-through, even though the summary ignores it.
+- Measuring live without a saved setup has been tested with simulated swings and with the points from the videos above, not yet on the range. It found all 7 swings that start from a pause and gave the same numbers as the video analysis. The other 6 normal-speed swings start without that pause, so live practice does not count them.
+- On a slow phone, a swing can be found without the head being measured.
+- With a saved setup, warnings can still show or sound in the follow-through, even though the summary ignores it.
 - It tracks the head relative to the feet. It does not analyse the club, the ball or the rest of the swing.
 - Measurements come from a single 2D camera, so treat them as a guide. Movement toward or away from the phone is not measured directly.
 - Live left-handed practice has only been tested with simulated swings.

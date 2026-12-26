@@ -105,7 +105,7 @@ class ReadmeScreenshots {
         val grass = Brush.verticalGradient(listOf(Color(0xFF6F8C86), Color(0xFF35523B)))
         Box(Modifier.fillMaxSize().background(grass)) {
             PoseOverlay({ frame }, Modifier.fillMaxSize(), { sway })
-            PracticeControls(state, {}, {}, {})
+            PracticeControls(state, {}, {}, {}, {})
         }
     }
 

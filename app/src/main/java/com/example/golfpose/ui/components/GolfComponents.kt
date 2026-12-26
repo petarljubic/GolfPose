@@ -68,6 +68,15 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick,
+        modifier.heightIn(min = 60.dp),
+        colors = with(MaterialTheme.colorScheme) { ButtonDefaults.buttonColors(surface, onSurface) },
+    ) { Text(text) }
+}
+
+@Composable
 fun IconAction(
     @DrawableRes icon: Int,
     description: String,

@@ -5,6 +5,9 @@ sealed interface SwayState {
 
     data object NoBody : SwayState
 
+    /** Standing still at the ball, so the next swing can be measured. */
+    data object Ready : SwayState
+
     data class Countdown(val seconds: Int) : SwayState
 
     data object HoldStill : SwayState
