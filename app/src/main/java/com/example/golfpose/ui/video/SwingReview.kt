@@ -28,6 +28,7 @@ import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.PrimaryButton
+import com.example.golfpose.ui.components.TempoRow
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
@@ -37,7 +38,7 @@ internal fun ColumnScope.SwingReview(review: VideoState.Review, actions: VideoAc
     if (review.swings.size > 1) SwingPicker(review, actions.onSelectSwing)
     StillWithBody(review.still, Modifier.weight(1f))
     MomentPicker(review.swing.times, review.timeMs, actions.onShowMoment)
-    HeadPanel(review.swing)
+    ResultPanel(review.swing)
     PrimaryButton(
         stringResource(R.string.golf_video_choose_other),
         actions.onChoose,
@@ -111,10 +112,11 @@ private fun MomentPicker(times: SwingTimes, timeMs: Long, onShow: (Long) -> Unit
 }
 
 @Composable
-private fun HeadPanel(swing: RecordedSwing) {
+private fun ResultPanel(swing: RecordedSwing) {
     GolfPanel {
         Verdict(swing.head)
         HeadPeaks(swing.head)
+        TempoRow(swing.times.tempo)
     }
 }
 

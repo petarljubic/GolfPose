@@ -4,6 +4,7 @@ internal class SwingFinder(startsAtAddress: Boolean = false) {
 
     private val addressFinder = AddressFinder(startsAtAddress)
     private var attempt: SwingAttempt? = null
+    private val path = ArrayDeque<Hands>()
 
     val isFollowingSwing get() = attempt != null
 
@@ -15,17 +16,24 @@ internal class SwingFinder(startsAtAddress: Boolean = false) {
     fun reset() {
         attempt = null
         addressFinder.reset()
+        path.clear()
     }
 
     fun update(timeMs: Long, hands: Hands?): SwingTimes? {
         attempt?.let { handle(it, it.checkFollowThroughTimeout(timeMs)) }?.let { return it }
         if (hands == null) return null
+        remember(hands)
         val current = attempt
         if (current == null) {
             lookForTakeaway(hands)
             return null
         }
         return handle(current, current.follow(hands))
+    }
+
+    private fun remember(hands: Hands) {
+        path.addLast(hands)
+        while (path.first().time < hands.time - REMEMBER_MS) path.removeFirst()
     }
 
     private fun lookForTakeaway(hands: Hands) {
@@ -42,10 +50,16 @@ internal class SwingFinder(startsAtAddress: Boolean = false) {
             }
             SwingProgress.CANCELLED -> reset()
             SwingProgress.COMPLETE -> {
+                val times = swing.times(path)
                 reset()
-                return swing.times()
+                return times
             }
         }
         return null
+    }
+
+    private companion object {
+        /** Longer than the slowest swing that counts, with its follow-through. */
+        const val REMEMBER_MS = 7_000L
     }
 }

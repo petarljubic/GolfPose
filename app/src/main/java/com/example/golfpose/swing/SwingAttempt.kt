@@ -12,7 +12,10 @@ internal class SwingAttempt(private val address: Hands, takeaway: Hands) {
 
     val addressMs get() = address.time
 
-    fun times() = SwingTimes(address.time, lastTimeNearTop, checkNotNull(impactTime))
+    fun times(path: List<Hands>): SwingTimes {
+        val impactMs = checkNotNull(impactTime)
+        return SwingTimes(address.time, lastTimeNearTop, impactMs, measureTempo(path, address, impactMs))
+    }
 
     fun follow(hands: Hands): SwingProgress {
         val previous = last

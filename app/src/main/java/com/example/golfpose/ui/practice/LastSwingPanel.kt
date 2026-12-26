@@ -11,10 +11,12 @@ import androidx.compose.ui.res.stringResource
 import com.example.golfpose.R
 import com.example.golfpose.swing.HeadFault
 import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.mainFault
 import com.example.golfpose.swing.peakOf
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
+import com.example.golfpose.ui.components.TempoRow
 import com.example.golfpose.ui.components.heightLabel
 import com.example.golfpose.ui.components.percent
 import com.example.golfpose.ui.components.phaseLabel
@@ -25,7 +27,8 @@ import com.example.golfpose.ui.theme.Spacing
 
 /** Large enough to read from where the golfer stands. */
 @Composable
-internal fun LastSwingPanel(head: HeadSummary?) {
+internal fun LastSwingPanel(swing: SwingSummary) {
+    val head = swing.head
     val fault = head?.mainFault()
     GolfPanel {
         when {
@@ -42,6 +45,7 @@ internal fun LastSwingPanel(head: HeadSummary?) {
                 BothPeaks(head)
             }
         }
+        TempoRow(swing.tempo)
     }
 }
 

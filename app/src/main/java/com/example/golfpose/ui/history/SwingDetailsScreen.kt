@@ -29,6 +29,7 @@ import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadLimits
 import com.example.golfpose.ui.components.MarkedPhoto
 import com.example.golfpose.ui.components.ScreenHeader
+import com.example.golfpose.ui.components.TempoDetails
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
@@ -52,6 +53,7 @@ fun SwingDetailsScreen(swing: SwingRecord, photos: List<ShownPhoto>?, onBack: ()
                 Verdict(swing.head)
                 HeadLimits(swing.head)
             }
+            swing.tempo?.let { GolfPanel { TempoDetails(it) } }
         }
     }
 }

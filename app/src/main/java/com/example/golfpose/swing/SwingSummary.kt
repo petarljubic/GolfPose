@@ -24,4 +24,8 @@ data class HeadSummary(
     @SerialName("tooMuch") val tooMuch: Boolean,
 )
 
-data class SwingSummary(val head: HeadSummary?, val moments: List<KeyMoment> = emptyList())
+data class SwingSummary(
+    val head: HeadSummary?,
+    val moments: List<KeyMoment> = emptyList(),
+    val tempo: Tempo? = null,
+)

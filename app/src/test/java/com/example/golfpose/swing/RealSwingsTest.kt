@@ -5,6 +5,7 @@ import com.example.golfpose.pose.PoseFrame
 import java.io.File
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
@@ -15,7 +16,7 @@ import org.junit.Test
  */
 class RealSwingsTest {
 
-    private class Expected(val video: String, val kind: String, val impactMs: Long?, val isKnownMiss: Boolean) {
+    private class Expected(val video: String, val kind: String, val topMs: Long?, val impactMs: Long?, val isKnownMiss: Boolean) {
         // Without an address position, impact can only be estimated.
         val maxErrorMs = if (kind == "starts-mid-swing") 100L else 70L
     }
@@ -36,12 +37,33 @@ class RealSwingsTest {
             val normal = expected.filter { it.kind == "normal" }
             val wanted = analyzeRecording(frames).swings
                 .filter { swing -> normal.any { swing.times.matches(it) } }
-                .map { it.head }
+                .map { it.head to it.times.tempo }
             val detector = AutomaticSwingDetector(leftHanded = false)
-            val live = frames.mapNotNull { detector.update(it, mirrored = false)?.head }
+            val live = frames.mapNotNull { detector.update(it, mirrored = false) }
+                .filter { it.head != null }
+                .map { it.head to it.tempo }
             println("$video live: $live")
             assertEquals(video, normal.size, live.size)
             assertEquals(video, wanted, live)
+        }
+    }
+
+    /** Only the downswing has answers by hand. Nobody wrote down when the hands left the ball. */
+    @Test
+    fun timesTheDownswingCloseToTheAnswers() {
+        for ((video, expected) in readAnswers()) {
+            val swings = analyzeRecording(readFrames(folder.resolve("$video.points.csv"))).swings
+            for (times in swings.map { it.times }) {
+                val answer = expected.first { it.impactMs != null && times.matches(it) }
+                val downswingMs = times.tempo?.downswingMs
+                val wantedMs = answer.impactMs!! - answer.topMs!!
+                println("$video ${answer.kind}: downswing $downswingMs ms, by hand $wantedMs ms, tempo ${times.tempo?.ratio}")
+                if (answer.kind == "starts-mid-swing") {
+                    assertNull(video, downswingMs)
+                } else {
+                    assertEquals(video, wantedMs.toFloat(), downswingMs!!.toFloat(), 70f)
+                }
+            }
         }
     }
 
@@ -75,8 +97,8 @@ class RealSwingsTest {
         abs(impactMs - checkNotNull(expected.impactMs)) <= expected.maxErrorMs
 
     private fun parseExpected(line: String): Expected {
-        val (video, kind, _, impact, app) = line.split(",")
-        return Expected(video, kind, impact.toLongOrNull(), isKnownMiss = app == "missed")
+        val (video, kind, top, impact, app) = line.split(",")
+        return Expected(video, kind, top.toLongOrNull(), impact.toLongOrNull(), isKnownMiss = app == "missed")
     }
 
     private fun readFrames(file: File) = file.readLines().map { line ->

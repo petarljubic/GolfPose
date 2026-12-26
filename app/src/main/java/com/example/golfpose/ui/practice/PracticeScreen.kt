@@ -73,7 +73,7 @@ fun PracticeControls(
     ) {
         StatusPanel(state)
         Spacer(Modifier.weight(1f))
-        state.lastSwing?.let { LastSwingPanel(it.head) }
+        state.lastSwing?.let { LastSwingPanel(it) }
         Row(
             Modifier.fillMaxWidth(),
             Arrangement.spacedBy(Spacing.small),

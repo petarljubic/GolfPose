@@ -72,18 +72,21 @@ fun HeadPeaks(head: HeadSummary?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun PeakRow(@StringRes label: Int, peak: HeadPeak) {
+internal fun PeakRow(@StringRes label: Int, peak: HeadPeak) = ValueRow(
+    stringResource(label),
+    stringResource(R.string.golf_peak, percent(peak.value), stringResource(phaseLabel(peak.phase))),
+)
+
+@Composable
+internal fun ValueRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.small)) {
         Text(
-            stringResource(label),
+            label,
             Modifier.weight(1f),
             MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
-        Text(
-            stringResource(R.string.golf_peak, percent(peak.value), stringResource(phaseLabel(peak.phase))),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
