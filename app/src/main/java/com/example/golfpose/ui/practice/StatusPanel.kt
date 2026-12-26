@@ -26,7 +26,8 @@ internal fun StatusPanel(state: PracticeState) {
             Text(
                 message,
                 Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.headlineSmall,
+                color = if (sway is SwayState.Ready) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                style = with(MaterialTheme.typography) { if (sway is SwayState.Ready) displaySmall else headlineSmall },
                 textAlign = TextAlign.Center,
             )
         } else if (sway is SwayState.Tracking) {
@@ -37,7 +38,8 @@ internal fun StatusPanel(state: PracticeState) {
 
 @Composable
 private fun message(sway: SwayState): String? = when (sway) {
-    SwayState.NoSetup -> stringResource(R.string.golf_idle)
+    SwayState.NoSetup -> stringResource(R.string.golf_stand_still)
+    SwayState.Ready -> stringResource(R.string.golf_ready)
     SwayState.NoBody -> stringResource(R.string.golf_no_body)
     SwayState.HoldStill -> stringResource(R.string.golf_hold)
     is SwayState.Countdown -> stringResource(R.string.golf_countdown, sway.seconds)

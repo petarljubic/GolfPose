@@ -15,8 +15,7 @@ import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.pose.PoseCamera
 import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.sway.SwayState
-import com.example.golfpose.sway.SwayTracker
-import com.example.golfpose.swing.SwingDetector
+import com.example.golfpose.swing.LivePractice
 import com.example.golfpose.swing.SwingSummary
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
@@ -26,6 +25,7 @@ data class PracticeState(
     val frame: PoseFrame? = null,
     val sway: SwayState = SwayState.NoSetup,
     val lastSwing: SwingSummary? = null,
+    val usesSavedSetup: Boolean = false,
     val error: String? = null,
 )
 
@@ -33,8 +33,7 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
 
     private val settings = (application as GolfPoseApplication).settings
     private var leftHanded = settings.read().leftHanded
-    private var tracker = SwayTracker(leftHanded)
-    private val swingDetector = SwingDetector()
+    private var practice = LivePractice(leftHanded)
     private val sounds = SoundCues()
     private val history = (application as GolfPoseApplication).history
     private val camera = PoseCamera(
@@ -51,11 +50,10 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
 
     fun useSavedSettings() {
         val saved = settings.read()
-        sounds.isOn = saved.soundOn
+        sounds.settings = saved
         if (saved.leftHanded == leftHanded) return
         leftHanded = saved.leftHanded
-        tracker = SwayTracker(leftHanded)
-        forgetSetup()
+        startAgain()
     }
 
     suspend fun startCamera(owner: LifecycleOwner, surface: Preview.SurfaceProvider) = try {
@@ -69,26 +67,28 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
     fun stopCamera() = camera.stop()
 
     fun switchCamera() {
-        forgetSetup()
+        startAgain()
         useFrontCamera = !useFrontCamera
     }
 
-    private fun forgetSetup() {
-        tracker.reset()
-        swingDetector.reset()
+    private fun startAgain() {
+        practice = LivePractice(leftHanded)
         state = PracticeState()
     }
 
     fun saveSetup() {
-        tracker.startSetup(SystemClock.uptimeMillis())
-        swingDetector.reset()
-        state = state.copy(lastSwing = null, error = null)
+        practice.saveSetup(SystemClock.uptimeMillis())
+        state = state.copy(usesSavedSetup = true, lastSwing = null, error = null)
+    }
+
+    fun clearSetup() {
+        practice.clearSetup()
+        state = state.copy(usesSavedSetup = false)
     }
 
     private fun onFrame(frame: PoseFrame) {
-        val sway = tracker.update(frame.points, frame.timeMs, useFrontCamera)
-        sounds.update(sway)
-        val swing = swingDetector.update(frame, tracker.targetSign(useFrontCamera), sway)
+        val (sway, swing) = practice.update(frame, useFrontCamera)
+        sounds.update(sway, swing)
         state = state.copy(frame = frame, sway = sway, lastSwing = swing ?: state.lastSwing)
         if (swing != null) save(swing)
     }

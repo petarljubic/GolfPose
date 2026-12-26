@@ -4,7 +4,6 @@ import com.example.golfpose.pose.MediaPipeLandmark
 import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.pose.anklesOrNull
 import com.example.golfpose.pose.earsOrNull
-import com.example.golfpose.sway.SwayState
 import com.example.golfpose.sway.SwayTracker
 import kotlin.math.abs
 
@@ -44,22 +43,9 @@ private fun findSwings(frames: List<PoseFrame>, bodyHeight: Float, targetSign: F
 }
 
 private fun measureHead(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: Boolean): HeadSummary? {
-    val setupTimes = swing.setupTimes()
-    val setupStart = frames.first { it.timeMs in setupTimes }.timeMs
-    val captureMs = minOf(SETUP_CAPTURE_MS, swing.addressMs - setupStart - ONE_FRAME_MS)
-    if (captureMs < MIN_SETUP_CAPTURE_MS) return null
-
-    val tracker = SwayTracker(leftHanded, countdownMs = 0, captureMs = captureMs)
-    tracker.startSetup(setupStart)
-    fun states(times: LongRange) = frames.filter { it.timeMs in times }
-        .map { it.timeMs to tracker.update(it.points, it.timeMs, mirrored = false) }
-
-    val setup = states(setupTimes)
-    if (setup.lastOrNull()?.second !is SwayState.Tracking) return null
-
-    val head = HeadRecorder()
-    states(swing.addressMs + 1..swing.impactMs).forEach { (time, state) -> head.add(time, state) }
-    return head.summarize(swing)
+    val measurement = SwingMeasurement(frames, swing.addressMs, leftHanded, mirrored = false)
+    frames.filter { it.timeMs > swing.addressMs && it.timeMs <= swing.impactMs }.forEach(measurement::follow)
+    return measurement.summarize(swing)
 }
 
 private fun SwingTimes.setupTimes() = addressMs - ADDRESS_MS..addressMs
@@ -80,7 +66,7 @@ private fun isFilmedFromTheSide(
 private fun PoseFrame.hasLowHands(bodyHeight: Float) =
     points?.hands(timeMs, bodyHeight, targetSign = 1f)?.let { it.up < MAX_ADDRESS_HEIGHT } == true
 
-private fun PoseFrame.bodyHeight(): Float? {
+internal fun PoseFrame.bodyHeight(): Float? {
     val ears = points?.earsOrNull() ?: return null
     val ankles = points.anklesOrNull() ?: return null
     return (ankles.y - ears.y).takeIf { it > 0f }
@@ -92,10 +78,6 @@ private fun PoseFrame.shoulderWidth(): Float? {
     return abs(left.x - right.x)
 }
 
-private fun median(values: List<Float>) = values.sorted().getOrNull(values.size / 2)
+internal fun median(values: List<Float>) = values.sorted().getOrNull(values.size / 2)
 
-private const val ADDRESS_MS = 400L
-private const val SETUP_CAPTURE_MS = 250L
-private const val MIN_SETUP_CAPTURE_MS = 130L
-private const val ONE_FRAME_MS = 34L
 private const val MIN_FACE_ON_SHOULDER_WIDTH = 0.12f

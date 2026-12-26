@@ -10,6 +10,8 @@ internal class SwingAttempt(private val address: Hands, takeaway: Hands) {
     private var peakUp = takeaway.up
     private var seenAfterImpact = false
 
+    val addressMs get() = address.time
+
     fun times() = SwingTimes(address.time, lastTimeNearTop, checkNotNull(impactTime))
 
     fun follow(hands: Hands): SwingProgress {

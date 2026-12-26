@@ -24,13 +24,33 @@ class RealSwingsTest {
 
     @Test
     fun matchesTheAnswersWrittenByHand() {
+        val problems = readAnswers().flatMap { (video, expected) -> compare(video, expected) }
+        assertEquals(problems.joinToString("\n"), 0, problems.size)
+    }
+
+    /** Live needs a pause at the ball, so it should find exactly the "normal" swings. */
+    @Test
+    fun livePracticeMeasuresLikeTheVideoAnalysis() {
+        for ((video, expected) in readAnswers()) {
+            val frames = readFrames(folder.resolve("$video.points.csv"))
+            val normal = expected.filter { it.kind == "normal" }
+            val wanted = analyzeRecording(frames).swings
+                .filter { swing -> normal.any { swing.times.matches(it) } }
+                .map { it.head }
+            val detector = AutomaticSwingDetector(leftHanded = false)
+            val live = frames.mapNotNull { detector.update(it, mirrored = false)?.head }
+            println("$video live: $live")
+            assertEquals(video, normal.size, live.size)
+            assertEquals(video, wanted, live)
+        }
+    }
+
+    private fun readAnswers(): Map<String, List<Expected>> {
         val answers = folder.resolve("expected.csv")
         assumeTrue("No private videos on this computer", answers.exists())
-        val problems = answers.readLines().filterNot { it.startsWith("#") || it.isBlank() }
+        return answers.readLines().filterNot { it.startsWith("#") || it.isBlank() }
             .map(::parseExpected)
             .groupBy { it.video }
-            .flatMap { (video, expected) -> compare(video, expected) }
-        assertEquals(problems.joinToString("\n"), 0, problems.size)
     }
 
     private fun compare(video: String, expected: List<Expected>): List<String> {

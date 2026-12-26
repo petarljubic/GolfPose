@@ -26,7 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.golfpose.R
 import com.example.golfpose.ui.components.IconAction
 import com.example.golfpose.ui.components.PoseOverlay
-import com.example.golfpose.ui.components.PrimaryButton
+import com.example.golfpose.ui.components.SecondaryButton
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
@@ -38,6 +38,7 @@ fun PracticeRoute(onBack: () -> Unit, model: PracticeViewModel = viewModel()) {
         PracticeControls(
             state = model.state,
             onSaveSetup = model::saveSetup,
+            onClearSetup = model::clearSetup,
             onSwitchCamera = model::switchCamera,
             onBack = onBack,
         )
@@ -62,6 +63,7 @@ private fun CameraPreview(model: PracticeViewModel) {
 fun PracticeControls(
     state: PracticeState,
     onSaveSetup: () -> Unit,
+    onClearSetup: () -> Unit,
     onSwitchCamera: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -78,7 +80,11 @@ fun PracticeControls(
             Alignment.CenterVertically,
         ) {
             IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), onBack)
-            PrimaryButton(stringResource(R.string.golf_set), onSaveSetup, Modifier.weight(1f))
+            SecondaryButton(
+                stringResource(if (state.usesSavedSetup) R.string.golf_clear_setup else R.string.golf_set),
+                if (state.usesSavedSetup) onClearSetup else onSaveSetup,
+                Modifier.weight(1f),
+            )
             IconAction(
                 R.drawable.ic_switch_camera,
                 stringResource(R.string.golf_switch),

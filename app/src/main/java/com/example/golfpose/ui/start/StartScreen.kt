@@ -1,5 +1,6 @@
 package com.example.golfpose.ui.start
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,7 +62,7 @@ fun StartScreen(settings: PracticeSettings, actions: StartActions) {
             ) {
                 Intro()
                 SwingSide(settings.leftHanded) { actions.onChange(settings.copy(leftHanded = it)) }
-                SoundAlerts(settings.soundOn) { actions.onChange(settings.copy(soundOn = it)) }
+                Sounds(settings, actions.onChange)
             }
             PrimaryButton(
                 stringResource(R.string.golf_start_practice),
@@ -126,18 +127,34 @@ private fun SwingSide(leftHanded: Boolean, onChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun SoundAlerts(isOn: Boolean, onChange: (Boolean) -> Unit) {
-    val hint = if (isOn) R.string.golf_sound_on_hint else R.string.golf_sound_off_hint
+private fun Sounds(settings: PracticeSettings, onChange: (PracticeSettings) -> Unit) {
+    val hint = if (settings.soundOn) R.string.golf_sound_on_hint else R.string.golf_sound_off_hint
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        SwitchPanel(R.string.golf_sound_alerts, hint, settings.soundOn) {
+            onChange(settings.copy(soundOn = it))
+        }
+        if (settings.soundOn) {
+            SwitchPanel(R.string.golf_beep_during_swing, R.string.golf_beep_hint, settings.beepDuringSwing) {
+                onChange(settings.copy(beepDuringSwing = it))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchPanel(
+    @StringRes title: Int,
+    @StringRes hint: Int,
+    isOn: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     GolfPanel(Modifier.toggleable(isOn, role = Role.Switch, onValueChange = onChange)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.golf_sound_alerts),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(hint),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

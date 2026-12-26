@@ -7,6 +7,11 @@ internal class SwingFinder(startsAtAddress: Boolean = false) {
 
     val isFollowingSwing get() = attempt != null
 
+    /** When the swing that is being followed left its address position. */
+    val addressMs get() = attempt?.addressMs
+
+    val isAtAddress get() = attempt == null && addressFinder.isAtAddress
+
     fun reset() {
         attempt = null
         addressFinder.reset()

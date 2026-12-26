@@ -6,11 +6,14 @@
     <string name="golf_left_handed">Left-handed</string>
     <string name="golf_right_handed">Right-handed</string>
     <string name="golf_sound_alerts">Sound alerts</string>
-    <string name="golf_sound_on_hint">Beeps when your setup is saved and when your head moves too far.</string>
-    <string name="golf_sound_off_hint">Warnings only show on screen.</string>
+    <string name="golf_sound_on_hint">One sound for a steady swing, another when your head moved too much.</string>
+    <string name="golf_sound_off_hint">Results only show on screen.</string>
+    <string name="golf_beep_during_swing">Beep during the swing</string>
+    <string name="golf_beep_hint">Warns you as soon as your head moves too far.</string>
     <string name="golf_start_practice">Start practice</string>
 
     <string name="golf_set">Save setup</string>
+    <string name="golf_clear_setup">Clear saved setup</string>
     <string name="golf_switch">Switch camera</string>
     <string name="golf_history">Swing history</string>
     <string name="golf_navigate_back">Back</string>
@@ -18,7 +21,8 @@
     <string name="golf_need_camera">GolfPose needs the camera to follow your head.</string>
     <string name="golf_open_settings">Open settings</string>
 
-    <string name="golf_idle">Tap “Save setup” to start</string>
+    <string name="golf_stand_still">Stand still at the ball</string>
+    <string name="golf_ready">Ready</string>
     <string name="golf_no_body">Can’t see your head and feet</string>
     <string name="golf_hold">Hold still…</string>
     <string name="golf_countdown">Get into position: %1$d</string>
