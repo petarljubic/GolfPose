@@ -45,7 +45,7 @@ private fun findSwings(frames: List<PoseFrame>, bodyHeight: Float, targetSign: F
 private fun measureHead(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: Boolean): HeadSummary? {
     val measurement = SwingMeasurement(frames, swing.addressMs, leftHanded, mirrored = false)
     frames.filter { it.timeMs > swing.addressMs && it.timeMs <= swing.impactMs }.forEach(measurement::follow)
-    return measurement.summarize(swing)
+    return measurement.summarize(swing).head
 }
 
 private fun SwingTimes.setupTimes() = addressMs - ADDRESS_MS..addressMs

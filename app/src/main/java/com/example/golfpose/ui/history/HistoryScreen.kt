@@ -1,5 +1,7 @@
 package com.example.golfpose.ui.history
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,21 +10,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,22 +36,28 @@ import com.example.golfpose.R
 import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.history.byDay
 import com.example.golfpose.history.recentSteadyRate
+import com.example.golfpose.ui.components.ConfirmDialog
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.Metric
 import com.example.golfpose.ui.components.ScreenHeader
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
-import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun HistoryRoute(onBack: () -> Unit, model: HistoryViewModel = viewModel()) {
     val swings by model.swings.collectAsStateWithLifecycle()
-    HistoryScreen(swings, onBack, onDelete = { model.delete(it) })
+    var openedMs by rememberSaveable { mutableStateOf<Long?>(null) }
+    val list = rememberLazyListState()
+    val opened = swings.find { it.timeMs == openedMs }
+    if (opened == null) {
+        HistoryScreen(swings, onBack, model::delete, onOpen = { openedMs = it.timeMs }, list)
+    } else {
+        val photos by produceState<List<ShownPhoto>?>(null, opened) { value = model.photosOf(opened) }
+        BackHandler { openedMs = null }
+        SwingDetailsScreen(opened, photos, onBack = { openedMs = null })
+    }
 }
 
 @Composable
@@ -54,6 +65,8 @@ fun HistoryScreen(
     swings: List<SwingRecord>,
     onBack: () -> Unit,
     onDelete: (SwingRecord) -> Unit,
+    onOpen: (SwingRecord) -> Unit = {},
+    list: LazyListState = rememberLazyListState(),
 ) {
     var toDelete by remember { mutableStateOf<SwingRecord?>(null) }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -66,12 +79,14 @@ fun HistoryScreen(
                     style = MaterialTheme.typography.bodyLarge,
                 )
             } else {
-                SwingList(swings, onDelete = { toDelete = it })
+                SwingList(swings, list, onOpen, onDelete = { toDelete = it })
             }
         }
     }
     toDelete?.let { swing ->
-        DeleteDialog(
+        ConfirmDialog(
+            title = stringResource(R.string.golf_delete_question),
+            confirm = stringResource(R.string.golf_delete_confirm),
             onConfirm = {
                 onDelete(swing)
                 toDelete = null
@@ -82,10 +97,15 @@ fun HistoryScreen(
 }
 
 @Composable
-private fun SwingList(swings: List<SwingRecord>, onDelete: (SwingRecord) -> Unit) {
+private fun SwingList(
+    swings: List<SwingRecord>,
+    list: LazyListState,
+    onOpen: (SwingRecord) -> Unit,
+    onDelete: (SwingRecord) -> Unit,
+) {
     val zone = remember { ZoneId.systemDefault() }
     val days = remember(swings) { swings.byDay(zone) }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+    LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
         item { Totals(swings) }
         days.forEach { day ->
             item {
@@ -95,7 +115,7 @@ private fun SwingList(swings: List<SwingRecord>, onDelete: (SwingRecord) -> Unit
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            items(day.swings) { SwingItem(it, zone, onDelete) }
+            items(day.swings) { SwingItem(it, zone, onOpen, onDelete) }
         }
     }
 }
@@ -121,9 +141,16 @@ private fun Totals(swings: List<SwingRecord>) {
 }
 
 @Composable
-private fun SwingItem(swing: SwingRecord, zone: ZoneId, onDelete: (SwingRecord) -> Unit) {
-    val time = remember(swing) { TIME.format(Instant.ofEpochMilli(swing.timeMs).atZone(zone)) }
-    GolfPanel {
+private fun SwingItem(
+    swing: SwingRecord,
+    zone: ZoneId,
+    onOpen: (SwingRecord) -> Unit,
+    onDelete: (SwingRecord) -> Unit,
+) {
+    val time = remember(swing) { timeLabel(swing, zone) }
+    val open = Modifier.clip(MaterialTheme.shapes.large)
+        .clickable(onClickLabel = stringResource(R.string.golf_details)) { onOpen(swing) }
+    GolfPanel(open) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Verdict(swing.head, Modifier.weight(1f))
             Text(
@@ -142,24 +169,3 @@ private fun SwingItem(swing: SwingRecord, zone: ZoneId, onDelete: (SwingRecord) 
         HeadPeaks(swing.head)
     }
 }
-
-@Composable
-private fun DeleteDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onConfirm) { Text(stringResource(R.string.golf_delete_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onDismiss) { Text(stringResource(R.string.golf_cancel)) }
-        },
-        title = { Text(stringResource(R.string.golf_delete_question)) },
-    )
-}
-
-@Composable
-private fun dayLabel(date: LocalDate) =
-    if (date == LocalDate.now()) stringResource(R.string.golf_today) else DAY.format(date)
-
-private val TIME = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-private val DAY = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)

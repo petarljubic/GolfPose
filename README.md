@@ -7,11 +7,12 @@ Put the phone in front of you and hit balls. The app follows your body through t
 > **Status:** early version, in active development.
 
 <p align="center">
-  <img src="docs/screenshots/start.png" width="19%" alt="Start screen with a choice of left-handed or right-handed, a sound switch and a Start practice button">
-  <img src="docs/screenshots/steady.png" width="19%" alt="Camera screen with a skeleton at address, green brackets around the head and a steady last swing">
-  <img src="docs/screenshots/warning.png" width="19%" alt="Camera screen with a red warning, and an arrow showing that the head moved away from the target">
-  <img src="docs/screenshots/history.png" width="19%" alt="Swing history with four swings, 75% of them steady">
-  <img src="docs/screenshots/video.png" width="19%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
+  <img src="docs/screenshots/start.png" width="16%" alt="Start screen with a choice of left-handed or right-handed, switches for sounds and swing photos, and a Start practice button">
+  <img src="docs/screenshots/steady.png" width="16%" alt="Camera screen with a skeleton at address, green brackets around the head and a steady last swing">
+  <img src="docs/screenshots/warning.png" width="16%" alt="Camera screen with a red warning, and an arrow showing that the head moved away from the target">
+  <img src="docs/screenshots/history.png" width="16%" alt="Swing history with four swings, 75% of them steady">
+  <img src="docs/screenshots/details.png" width="16%" alt="Swing details with a photo of a drawn golfer, an arrow showing how far the head moved, and bars with the warning limits">
+  <img src="docs/screenshots/video.png" width="16%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
 </p>
 <p align="center"><em>Sample data. In the app, the camera image is behind the skeleton.</em></p>
 
@@ -26,8 +27,10 @@ Put the phone in front of you and hit balls. The app follows your body through t
 - Detects each full swing and names the problem in large text, such as “Head sway 12%, at the top”. Only movement before impact counts.
 - Can also measure against one saved setup. It then notices when your feet have moved and asks you to save it again.
 - Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
+- Shows the details of a swing when you tap it in the history: how far your head moved compared with the limits.
+- Can save three photos of each swing, with the head movement drawn on top. This is off until you turn it on.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
-- Remembers whether you swing left-handed or right-handed, and whether you want sound.
+- Remembers whether you swing left-handed or right-handed, and whether you want sounds and swing photos.
 - Follows the light or dark mode of your phone. The camera screen is always dark, so it is easier to read from a distance.
 - Starts practice with the front camera, so you can see the screen. You can switch to the back camera.
 
@@ -40,6 +43,8 @@ Put the phone in front of you and hit balls. The app follows your body through t
 5. Walk to the next ball and swing again. The last result stays on the screen until the next swing.
 
 You can turn sounds off on the start screen, or add a **Beep during the swing**.
+
+Turn on **Swing photos** on the start screen to save three photos of each swing: at address, at the top and at impact. If your head moved too much, the photo at the top is replaced by the moment it moved furthest. To see them, open the swing history and tap a swing.
 
 If the app keeps missing your position, tap **Save setup**. You have 5 seconds to get into position, then hold still for about a second until you hear a beep. All swings are then measured against that setup, until you tap **Clear saved setup**.
 
@@ -76,21 +81,25 @@ For a video, the same steps run on every frame, up to about 60 per second, with 
 | [pose](app/src/main/java/com/example/golfpose/pose) | Camera, MediaPipe and body points |
 | [sway](app/src/main/java/com/example/golfpose/sway) | Saves the setup and measures head movement against it |
 | [swing](app/src/main/java/com/example/golfpose/swing) | Finds swings and summarises head movement |
-| [history](app/src/main/java/com/example/golfpose/history) | Saves swings and calculates totals |
+| [history](app/src/main/java/com/example/golfpose/history) | Saves swings and their photos, and calculates totals |
 | [video](app/src/main/java/com/example/golfpose/video) | Reads video files and finds the body in each frame |
 | [ui/theme](app/src/main/java/com/example/golfpose/ui/theme) | Design system: colors, text sizes, spacing |
 | [ui/components](app/src/main/java/com/example/golfpose/ui/components) | Design system: panels, buttons, metrics |
-| [settings](app/src/main/java/com/example/golfpose/settings) | Remembers the swing side and sound choice |
+| [settings](app/src/main/java/com/example/golfpose/settings) | Remembers the choices on the start screen |
 | [ui/start](app/src/main/java/com/example/golfpose/ui/start) | Start screen |
 | [ui/practice](app/src/main/java/com/example/golfpose/ui/practice) | Camera screen |
 | [ui/video](app/src/main/java/com/example/golfpose/ui/video) | Video analysis screen |
-| [ui/history](app/src/main/java/com/example/golfpose/ui/history) | History screen |
+| [ui/history](app/src/main/java/com/example/golfpose/ui/history) | History and swing details screens |
 
 `sway`, `swing` and `history` do not depend on Android, so they can be tested on a computer.
 
 The warning limits are in [WarningLimits.kt](app/src/main/java/com/example/golfpose/sway/WarningLimits.kt).
 
-Pose detection runs on the phone, with the model bundled in the app. GolfPose does not save or upload any photos or video, and it only sees the videos you choose. The swing history holds only times and measurements, in the app's private storage. If Android backup is on, it is included in your device backup. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
+Pose detection runs on the phone, with the model bundled in the app. GolfPose does not upload any photos or video, and it only sees the videos you choose.
+
+Swing photos are saved only if you turn them on. To catch the right moments, the app then keeps the last 7 seconds of camera images in memory while the camera screen is open. The three photos of each swing go to the app's private storage, not the gallery, and are left out of Android backups. Only the latest 50 swings keep their photos. Deleting a swing deletes its photos, and turning swing photos off offers to delete all of them.
+
+The swing history holds only times and measurements, in the app's private storage. If Android backup is on, it is included in your device backup. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
 
 ## Build and run
 
@@ -112,7 +121,8 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 
 ## Current limitations
 
-- Live swings are not recorded, so only videos you filmed yourself can be looked at again.
+- Live swings are not recorded as video. Only the three photos can be looked at again, if you turned them on.
+- Swing photos have only been tested with a drawn golfer. They are small camera images, and fast hands and the club will be blurry. The time of impact is an estimate, so that photo can be slightly early or late.
 - Slow-motion videos usually will not work, because the swing seems to take too long.
 - If a video starts less than about 0.2 seconds before the swing, the swing is found but the head is not measured. Later swings in the same video need about half a second of standing still first, and all swings should face the same way.
 - Analysis can take longer than the video itself, so trim long videos first.

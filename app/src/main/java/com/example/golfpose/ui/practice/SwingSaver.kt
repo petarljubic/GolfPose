@@ -1,0 +1,23 @@
+package com.example.golfpose.ui.practice
+
+import com.example.golfpose.history.SwingHistory
+import com.example.golfpose.history.SwingPhoto
+import com.example.golfpose.history.SwingPhotos
+import com.example.golfpose.history.SwingRecord
+import com.example.golfpose.pose.RecentImages
+import com.example.golfpose.swing.SwingSummary
+
+/** Saves a swing, with photos if [images] has them. */
+class SwingSaver(
+    private val history: SwingHistory,
+    private val photos: SwingPhotos,
+    private val images: RecentImages,
+) {
+    suspend fun save(swing: SwingSummary, nowMs: Long) {
+        val taken = swing.moments.mapNotNull { moment ->
+            images.jpegAt(moment.timeMs)?.let { SwingPhoto(moment.moment, moment.head, it) }
+        }
+        history.add(SwingRecord(nowMs, swing.head))
+        if (taken.isNotEmpty()) photos.save(nowMs, taken)
+    }
+}

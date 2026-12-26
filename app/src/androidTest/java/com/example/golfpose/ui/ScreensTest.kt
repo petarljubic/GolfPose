@@ -3,6 +3,7 @@ package com.example.golfpose.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
@@ -20,10 +22,13 @@ import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.RecordedSwing
 import com.example.golfpose.swing.RecordingProblem
+import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.ui.history.HistoryScreen
+import com.example.golfpose.ui.history.ShownPhoto
+import com.example.golfpose.ui.history.SwingDetailsScreen
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
 import com.example.golfpose.ui.start.StartActions
@@ -60,6 +65,58 @@ class ScreensTest {
         compose.onNodeWithText("Beep during the swing").assertDoesNotExist()
         compose.onNodeWithText("Results only show on screen.").assertIsDisplayed()
         assertEquals(PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true), settings)
+    }
+
+    @Test
+    fun photosAreSavedOnlyAfterTheExplanation() {
+        var settings by mutableStateOf(PracticeSettings())
+        compose.setContent { GolfTheme { StartScreen(settings, StartActions(onChange = { settings = it })) } }
+
+        compose.onNodeWithText("Swing photos").performScrollTo().performClick()
+        compose.onNodeWithText("The photos stay on this phone.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(false, settings.swingPhotos)
+
+        compose.onNodeWithText("Swing photos").performClick()
+        compose.onNodeWithText("Turn on").performClick()
+        assertEquals(true, settings.swingPhotos)
+    }
+
+    @Test
+    fun turningPhotosOffOffersToDeleteThem() {
+        var settings by mutableStateOf(PracticeSettings(swingPhotos = true))
+        var deleted = 0
+        val actions = StartActions(onChange = { settings = it }, onDeletePhotos = { deleted++ })
+        compose.setContent { GolfTheme { StartScreen(settings, actions, hasPhotos = true) } }
+
+        compose.onNodeWithText("Swing photos").performScrollTo().performClick()
+        assertEquals(false, settings.swingPhotos)
+        assertEquals(0, deleted)
+        compose.onNodeWithText("Delete photos").performClick()
+        assertEquals(1, deleted)
+        compose.onNodeWithText("Delete photos").assertDoesNotExist()
+    }
+
+    @Test
+    fun detailsShowPhotosAndLimits() {
+        val photos = listOf(SwingMoment.ADDRESS, SwingMoment.FURTHEST, SwingMoment.IMPACT)
+            .map { ShownPhoto(it, ImageBitmap(48, 64), null) }
+        compose.setContent { GolfTheme { SwingDetailsScreen(SwingRecord(1, moved), photos, {}) } }
+
+        compose.onNodeWithContentDescription("Photo of your swing: Furthest").assertIsDisplayed()
+        compose.onNodeWithText("Impact").performClick()
+        compose.onNodeWithContentDescription("Photo of your swing: Impact").assertIsDisplayed()
+        compose.onNodeWithText("Limit 10%").assertIsDisplayed()
+        compose.onNodeWithText("No limit in this direction").assertIsDisplayed()
+    }
+
+    @Test
+    fun tappingASwingOpensIt() {
+        val swing = SwingRecord(1, moved)
+        var opened: SwingRecord? = null
+        compose.setContent { GolfTheme { HistoryScreen(listOf(swing), {}, {}, onOpen = { opened = it }) } }
+        compose.onNodeWithText("Head sway 12%").performClick()
+        assertEquals(swing, opened)
     }
 
     @Test

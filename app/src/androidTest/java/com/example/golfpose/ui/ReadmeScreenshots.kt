@@ -20,13 +20,17 @@ import com.example.golfpose.pose.MediaPipeLandmark
 import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
+import com.example.golfpose.swing.HeadMark
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.RecordedSwing
+import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.ui.history.HistoryScreen
+import com.example.golfpose.ui.history.ShownPhoto
+import com.example.golfpose.ui.history.SwingDetailsScreen
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
@@ -80,6 +84,18 @@ class ReadmeScreenshots {
             RecordedSwing(times, summary(0.12f, 0.02f)),
         )
         VideoScreen(VideoState.Review(swings, null, 0, times.topMs, still), VideoActions())
+    }
+
+    @Test
+    fun details() = capture("details") {
+        val times = SwingTimes(addressMs = 1_200, topMs = 1_980, impactMs = 2_240)
+        val head = HeadMark(setupX = 222f, setupY = 134f, headX = 180f, headY = 134f, bodyHeight = 440f, tooMuch = true)
+        val photos = listOf(
+            SwingMoment.ADDRESS to times.addressMs,
+            SwingMoment.FURTHEST to times.topMs,
+            SwingMoment.IMPACT to times.impactMs,
+        ).map { (moment, ms) -> ShownPhoto(moment, GolferDrawing.at(ms).asImageBitmap(), head) }
+        SwingDetailsScreen(SwingRecord(System.currentTimeMillis(), summary(0.12f, 0.02f)), photos, onBack = {})
     }
 
     private fun capture(name: String, isCamera: Boolean = false, screen: @Composable () -> Unit) {

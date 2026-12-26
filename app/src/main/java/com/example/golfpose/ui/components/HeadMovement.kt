@@ -72,7 +72,7 @@ fun HeadPeaks(head: HeadSummary?, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PeakRow(@StringRes label: Int, peak: HeadPeak) {
+internal fun PeakRow(@StringRes label: Int, peak: HeadPeak) {
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.small)) {
         Text(
             stringResource(label),

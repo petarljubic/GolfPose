@@ -48,6 +48,8 @@ swings) → `history` (saves them). `PracticeViewModel` is the only place that c
   their own address position by `SwingMeasurement`. The saved setup (`SwingDetector`) is a backup that
   `LivePractice` switches to. All share `SwingFinder`, so a changed limit affects all of them. Only
   recordings accept a swing right at the start without a pause.
+- Swing photos are opt-in and must stay in `noBackupFilesDir`, because the app promises they never leave
+  the phone. `keyMoments` picks the times, and `RecentImages` holds the camera images until then.
 - `@SerialName` values in saved swings are the file format. Don't change them. Give new fields a
   default value.
 - The Compose BOM is held at 2026.09.00, because 2026.12.00 needs compileSdk 37.1.

@@ -21,8 +21,8 @@ class SwingDetector {
         val height = bodyHeight ?: return null
 
         val hands = frame.points?.hands(frame.timeMs, height, targetSign)
-        if (hands != null && finder.isFollowingSwing) head.add(frame.timeMs, state)
-        val summary = finder.update(frame.timeMs, hands)?.let { SwingSummary(head.summarize(it)) }
+        if (hands != null && finder.isFollowingSwing) head.add(frame, state)
+        val summary = finder.update(frame.timeMs, hands)?.let(head::summarize)
         if (!finder.isFollowingSwing) head.reset()
         return summary
     }

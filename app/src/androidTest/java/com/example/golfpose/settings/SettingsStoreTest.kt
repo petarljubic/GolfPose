@@ -19,14 +19,14 @@ class SettingsStoreTest {
     @Test
     fun startsRightHandedWithSoundAfterTheSwing() {
         assertEquals(
-            PracticeSettings(leftHanded = false, soundOn = true, beepDuringSwing = false),
+            PracticeSettings(leftHanded = false, soundOn = true, beepDuringSwing = false, swingPhotos = false),
             SettingsStore(preferences).read(),
         )
     }
 
     @Test
     fun remembersAllChoices() {
-        val changed = PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true)
+        val changed = PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true, swingPhotos = true)
         SettingsStore(preferences).save(changed)
         assertEquals(changed, SettingsStore(preferences).read())
     }
