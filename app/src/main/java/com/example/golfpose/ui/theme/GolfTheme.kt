@@ -1,6 +1,7 @@
 package com.example.golfpose.ui.theme
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -56,18 +57,31 @@ private val cameraColors = darkColorScheme(
     onSurfaceVariant = Color(0xFFB9C6BE),
     outline = Color(0xFF819087),
     outlineVariant = Color(0xFF516058),
+    surfaceVariant = Color(0xFF3A5046),
+    surfaceContainerHighest = Color(0xFF2A4036),
     surfaceContainerHigh = Color(0xFF2A4036),
     error = Color(0xFFFF7655),
 )
 
+private val darkColors = cameraColors.copy(
+    secondaryContainer = GolfColors.paper,
+    onSecondaryContainer = GolfColors.ink,
+    surface = Color(0xFF15281F),
+)
+
 private val shapes = Shapes(large = RoundedCornerShape(24.dp))
 
-/** Screens in the hand are light. The camera screen is dark, to stand out from a few meters. */
+/** Follows the phone, except on the camera screen. That is always dark, to stand out from a few meters. */
 @Composable
 fun GolfTheme(isCamera: Boolean = false, content: @Composable () -> Unit) {
-    SystemBarIcons(dark = !isCamera)
+    val isDark = isCamera || isSystemInDarkTheme()
+    SystemBarIcons(dark = !isDark)
     MaterialTheme(
-        colorScheme = if (isCamera) cameraColors else lightColors,
+        colorScheme = when {
+            isCamera -> cameraColors
+            isDark -> darkColors
+            else -> lightColors
+        },
         shapes = shapes,
         typography = golfTypography,
         content = content,

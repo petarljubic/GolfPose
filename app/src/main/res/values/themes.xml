@@ -1,5 +1,5 @@
 <resources>
     <style name="Theme.GolfPose" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/golf_paper</item>
+        <item name="android:windowBackground">@color/golf_background</item>
     </style>
 </resources>

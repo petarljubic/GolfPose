@@ -26,6 +26,7 @@ Put the phone in front of you and save your setup position. While you swing, the
 - Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
 - Remembers whether you swing left-handed or right-handed, and whether you want sound.
+- Follows the light or dark mode of your phone. The camera screen is always dark, so it is easier to read from a distance.
 - Starts practice with the front camera, so you can see the screen. You can switch to the back camera.
 
 ## How to use it
