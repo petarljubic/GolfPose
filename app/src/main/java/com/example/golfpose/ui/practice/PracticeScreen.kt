@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,13 +24,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.golfpose.R
-import com.example.golfpose.swing.SwingSummary
-import com.example.golfpose.ui.components.GolfPanel
-import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.IconAction
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.PrimaryButton
-import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
@@ -76,7 +71,7 @@ fun PracticeControls(
     ) {
         StatusPanel(state)
         Spacer(Modifier.weight(1f))
-        state.lastSwing?.let { LastSwingPanel(it) }
+        state.lastSwing?.let { LastSwingPanel(it.head) }
         Row(
             Modifier.fillMaxWidth(),
             Arrangement.spacedBy(Spacing.small),
@@ -90,20 +85,5 @@ fun PracticeControls(
                 onSwitchCamera,
             )
         }
-    }
-}
-
-@Composable
-private fun LastSwingPanel(swing: SwingSummary) {
-    GolfPanel {
-        Row(Modifier.fillMaxWidth().padding(bottom = Spacing.small)) {
-            Text(
-                stringResource(R.string.golf_last_swing),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Verdict(swing.head)
-        }
-        HeadPeaks(swing.head)
     }
 }

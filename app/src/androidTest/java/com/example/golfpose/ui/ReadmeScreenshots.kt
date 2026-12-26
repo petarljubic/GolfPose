@@ -51,12 +51,12 @@ class ReadmeScreenshots {
     fun start() = capture("start") { StartScreen(PracticeSettings(), StartActions()) }
 
     @Test
-    fun steady() = capture("steady") {
+    fun steady() = capture("steady", isCamera = true) {
         Practice(headX = 240f, hands = 240f to 350f, away = 0.02f, last = summary(0.04f, -0.03f))
     }
 
     @Test
-    fun warning() = capture("warning") {
+    fun warning() = capture("warning", isCamera = true) {
         Practice(headX = 195f, hands = 165f to 190f, away = 0.13f, last = summary(0.12f, -0.03f))
     }
 
@@ -82,8 +82,8 @@ class ReadmeScreenshots {
         VideoScreen(VideoState.Review(swings, null, 0, times.topMs, still), VideoActions())
     }
 
-    private fun capture(name: String, screen: @Composable () -> Unit) {
-        compose.setContent { GolfTheme(screen) }
+    private fun capture(name: String, isCamera: Boolean = false, screen: @Composable () -> Unit) {
+        compose.setContent { GolfTheme(isCamera, screen) }
         val image = compose.onRoot().captureToImage().asAndroidBitmap()
         val folder = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
         folder.resolve("$name.png").outputStream().use {

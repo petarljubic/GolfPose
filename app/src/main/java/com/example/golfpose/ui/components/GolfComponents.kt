@@ -1,6 +1,7 @@
 package com.example.golfpose.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -38,6 +40,7 @@ fun GolfPanel(
         shape = MaterialTheme.shapes.large,
         color = if (isWarning) GolfColors.warningPanel else MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.fillMaxWidth().padding(Spacing.medium), content = content)
     }
@@ -57,7 +60,11 @@ fun Metric(label: String, value: String, modifier: Modifier = Modifier, color: C
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick, modifier.heightIn(min = 56.dp)) { Text(text) }
+    Button(
+        onClick,
+        modifier.heightIn(min = 60.dp),
+        colors = ButtonDefaults.buttonColors(GolfColors.lime, GolfColors.ink),
+    ) { Text(text) }
 }
 
 @Composable
