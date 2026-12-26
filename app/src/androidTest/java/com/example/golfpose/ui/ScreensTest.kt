@@ -6,6 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.example.golfpose.history.SwingRecord
+import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.HeadPeak
@@ -109,6 +112,22 @@ class ScreensTest {
         compose.onNodeWithContentDescription("Photo of your swing: Impact").assertIsDisplayed()
         compose.onNodeWithText("Limit 10%").assertIsDisplayed()
         compose.onNodeWithText("No limit in this direction").assertIsDisplayed()
+    }
+
+    @Test
+    fun bodyPointsCanBeHidden() {
+        val body = List(33) { BodyPoint(24f, 32f, 1f) }
+        val photos = listOf(
+            ShownPhoto(SwingMoment.TOP, ImageBitmap(48, 64), null, body),
+            ShownPhoto(SwingMoment.IMPACT, ImageBitmap(48, 64), null),
+        )
+        compose.setContent { GolfTheme { SwingDetailsScreen(SwingRecord(1, moved), photos, {}) } }
+
+        compose.onNodeWithContentDescription("Show body points").assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithText("Impact").performClick()
+        compose.onNodeWithContentDescription("Show body points").assertDoesNotExist()
+        compose.onNodeWithText("Top").performClick()
+        compose.onNodeWithContentDescription("Show body points").assertIsOff()
     }
 
     @Test

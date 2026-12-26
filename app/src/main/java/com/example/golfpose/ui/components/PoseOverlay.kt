@@ -44,7 +44,7 @@ internal class FitCenterScaling(imageWidth: Int, imageHeight: Int, space: Size) 
     fun point(p: BodyPoint) = point(p.x, p.y)
 }
 
-private fun DrawScope.drawSkeleton(points: List<BodyPoint>, image: FitCenterScaling) {
+internal fun DrawScope.drawSkeleton(points: List<BodyPoint>, image: FitCenterScaling) {
     for ((a, b) in BONES) {
         if (points[a].isVisible && points[b].isVisible) {
             drawLine(

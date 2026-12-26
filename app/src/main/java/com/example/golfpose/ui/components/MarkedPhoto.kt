@@ -10,16 +10,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
+import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.swing.HeadMark
 
 @Composable
-fun MarkedPhoto(image: ImageBitmap, head: HeadMark?, description: String, modifier: Modifier = Modifier) {
+fun MarkedPhoto(
+    image: ImageBitmap,
+    head: HeadMark?,
+    body: List<BodyPoint>?,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
     Box(modifier.fillMaxWidth()) {
         Image(image, description, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-        if (head != null) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawMark(head, FitCenterScaling(image.width, image.height, size))
-            }
+        Canvas(Modifier.fillMaxSize()) {
+            val scaling = FitCenterScaling(image.width, image.height, size)
+            if (body != null) drawSkeleton(body, scaling)
+            if (head != null) drawMark(head, scaling)
         }
     }
 }

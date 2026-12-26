@@ -1,5 +1,6 @@
 package com.example.golfpose.history
 
+import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.swing.HeadMark
 import com.example.golfpose.swing.SwingMoment
 import java.io.File
@@ -14,7 +15,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
-class SwingPhoto(val moment: SwingMoment, val head: HeadMark?, val jpeg: ByteArray)
+/** [body] is null for photos from older versions, and when no body was found. */
+class SwingPhoto(
+    val moment: SwingMoment,
+    val head: HeadMark?,
+    val jpeg: ByteArray,
+    val body: List<BodyPoint>? = null,
+)
 
 /** One folder of photos per swing, named after [SwingRecord.timeMs]. Only the latest swings keep theirs. */
 class SwingPhotos(
@@ -26,6 +33,7 @@ class SwingPhotos(
     private class Entry(
         @SerialName("moment") val moment: SwingMoment,
         @SerialName("head") val head: HeadMark? = null,
+        @SerialName("body") val body: List<BodyPoint>? = null,
     ) {
         val fileName get() = "${moment.name.lowercase()}.jpg"
     }
@@ -38,7 +46,7 @@ class SwingPhotos(
         val unfinished = folder.resolve("$swingMs$UNFINISHED")
         if (!unfinished.mkdirs()) throw IOException("Couldn't create a folder for the photos")
         val entries = photos.map { photo ->
-            Entry(photo.moment, photo.head).also { unfinished.resolve(it.fileName).writeBytes(photo.jpeg) }
+            Entry(photo.moment, photo.head, photo.body).also { unfinished.resolve(it.fileName).writeBytes(photo.jpeg) }
         }
         unfinished.resolve(INDEX).writeText(json.encodeToString(entries))
         if (!unfinished.renameTo(swingFolder(swingMs))) throw IOException("Couldn't save the photos")
@@ -51,7 +59,7 @@ class SwingPhotos(
         if (!index.exists()) return@locked emptyList()
         try {
             json.decodeFromString<List<Entry>>(index.readText())
-                .map { SwingPhoto(it.moment, it.head, saved.resolve(it.fileName).readBytes()) }
+                .map { SwingPhoto(it.moment, it.head, saved.resolve(it.fileName).readBytes(), it.body) }
         } catch (_: SerializationException) {
             emptyList()
         }

@@ -38,7 +38,7 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun SwingPhoto.decode() = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)
-        ?.let { ShownPhoto(moment, it.asImageBitmap(), head) }
+        ?.let { ShownPhoto(moment, it.asImageBitmap(), head, body) }
 
     private fun change(action: suspend () -> Unit) {
         viewModelScope.launch {

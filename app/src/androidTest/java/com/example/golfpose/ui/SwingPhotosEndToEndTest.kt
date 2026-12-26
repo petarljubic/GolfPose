@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.golfpose.history.SwingHistory
 import com.example.golfpose.history.SwingPhotos
+import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.pose.RecentImages
 import com.example.golfpose.pose.poseOptions
 import com.example.golfpose.pose.toPoseFrame
@@ -30,6 +31,7 @@ class SwingPhotosEndToEndTest {
     private val folder = context.cacheDir.resolve("photos-test")
     private val photos = SwingPhotos(folder.resolve("photos"))
     private val images = RecentImages()
+    private val found = mutableMapOf<Long, List<BodyPoint>>()
 
     @After
     fun cleanUp() {
@@ -50,6 +52,8 @@ class SwingPhotosEndToEndTest {
             val difference = { ms: Long -> difference(image, GolferDrawing.at(ms)) }
             val isRightImage = difference(moment.timeMs) < difference(moment.timeMs + 300)
             assertTrue("${photo.moment} is the right image", isRightImage)
+            val expected = found.minBy { (ms, _) -> abs(ms - moment.timeMs) }.value
+            assertEquals("${photo.moment} has the points of its own image", expected, photo.body)
         }
     }
 
@@ -57,11 +61,11 @@ class SwingPhotosEndToEndTest {
     fun keepsNothingWhenTurnedOff() = runBlocking {
         val bitmap = GolferDrawing.at(0)
         images.add(bitmap, 1)
-        assertEquals(null, images.jpegAt(1))
+        assertEquals(null, images.at(1))
         images.isOn = true
         images.add(bitmap, 2)
         images.isOn = false
-        assertEquals(null, images.jpegAt(2))
+        assertEquals(null, images.at(2))
     }
 
     private fun swingInDrawing(): SwingSummary {
@@ -69,9 +73,13 @@ class SwingPhotosEndToEndTest {
         PoseLandmarker.createFromOptions(context, poseOptions(RunningMode.VIDEO).build()).use { model ->
             return (0L..GolferDrawing.LENGTH_MS step FRAME_MS).firstNotNullOf { ms ->
                 val image = GolferDrawing.at(ms)
+                // A slow phone skips the pose model for some images.
+                images.add(image, ms - SKIPPED_MS)
                 images.add(image, ms)
                 val result = model.detectForVideo(BitmapImageBuilder(image).build(), ms)
-                detector.update(result.toPoseFrame(image.width, image.height), mirrored = false)
+                val frame = result.toPoseFrame(image.width, image.height)
+                images.addBody(frame)
+                detector.update(frame, mirrored = false).also { if (frame.points != null) found[ms] = frame.points }
             }
         }
     }
@@ -91,5 +99,6 @@ class SwingPhotosEndToEndTest {
 
     private companion object {
         const val FRAME_MS = 33L
+        const val SKIPPED_MS = 10L
     }
 }

@@ -25,7 +25,7 @@ class ArchitectureTest {
             "settings" to emptySet(),
             "sway" to setOf("pose"),
             "swing" to setOf("pose", "sway"),
-            "history" to setOf("swing"),
+            "history" to setOf("pose", "swing"),
             "video" to setOf("pose"),
         )
         for ((name, others) in allowed) {
