@@ -13,7 +13,8 @@ Run from the repo root in Git Bash.
 - **One test class while iterating:** `./gradlew testDebugUnitTest --tests '*SwingDetectorTest'`
 - **After UI changes (1-2 minutes):** run `scripts/emulator.sh` in the background, then
   `scripts/screens.sh`. It runs the screen tests and refreshes `docs/screenshots`. Look at the
-  images. Finish with `scripts/emulator.sh stop`.
+  images. Finish with `scripts/emulator.sh stop`. The golfer in them comes from `private/readme/swing.mp4`
+  and `steady.mp4`. The user agreed to show those two videos as screenshots, not to publish the files.
 - **After changes to swing finding:** read the output of `RealSwingsTest`, not only pass or fail. New
   videos: `scripts/videos.sh <folder>` with the emulator running (minutes, so in the background), then
   add the answers to `private/swings/expected.csv` before looking at the app's result.

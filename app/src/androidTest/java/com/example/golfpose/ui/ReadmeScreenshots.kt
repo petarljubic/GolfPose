@@ -1,33 +1,28 @@
 package com.example.golfpose.ui
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.golfpose.history.SwingRecord
-import com.example.golfpose.pose.BodyPoint
-import com.example.golfpose.pose.MediaPipeLandmark
-import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
-import com.example.golfpose.swing.HeadMark
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
-import com.example.golfpose.swing.RecordedSwing
 import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
-import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.swing.Tempo
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.history.HistoryScreen
@@ -42,11 +37,16 @@ import com.example.golfpose.ui.video.Still
 import com.example.golfpose.ui.video.VideoActions
 import com.example.golfpose.ui.video.VideoScreen
 import com.example.golfpose.ui.video.VideoState
-import com.example.golfpose.video.GolferDrawing
+import com.example.golfpose.video.PracticeVideo
+import kotlin.math.abs
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Draws the screens with sample data. scripts/screens.sh copies the images to docs/screenshots. */
+/**
+ * Draws the screens for the README. scripts/screens.sh copies the images to docs/screenshots. Screens with a
+ * golfer use real videos from the private folder, and are skipped without them. The history is sample data.
+ */
 class ReadmeScreenshots {
 
     @get:Rule
@@ -56,14 +56,14 @@ class ReadmeScreenshots {
     fun start() = capture("start") { StartScreen(PracticeSettings(), StartActions()) }
 
     @Test
-    fun steady() = capture("steady", isCamera = true) {
-        Practice(headX = 240f, hands = 240f to 350f, away = 0.02f, last = summary(0.04f, -0.03f))
+    fun steady() {
+        val takeaway = swing().live.first { (_, update) -> update.sway is SwayState.Tracking }.first.timeMs
+        val last = steadySwing().recorded.first { it.head?.tooMuch == false }
+        capturePractice("steady", takeaway + 200, SwingSummary(last.head, tempo = last.times.tempo))
     }
 
     @Test
-    fun warning() = capture("warning", isCamera = true) {
-        Practice(headX = 195f, hands = 165f to 190f, away = 0.13f, last = summary(0.12f, -0.03f))
-    }
+    fun warning() = capturePractice("warning", measuredSwing().momentMs(SwingMoment.FURTHEST), measuredSwing())
 
     @Test
     fun history() = capture("history") {
@@ -76,30 +76,39 @@ class ReadmeScreenshots {
     }
 
     @Test
-    fun video() = capture("video") {
-        val times = SwingTimes(addressMs = 1_200, topMs = 1_980, impactMs = 2_240, Tempo(720, 290))
-        val still = Still(
-            GolferDrawing.at(times.topMs).asImageBitmap(),
-            PoseFrame(golferInDrawing, 360, 640, 1),
-        )
-        val swings = listOf(
-            RecordedSwing(times, summary(0.04f, -0.03f)),
-            RecordedSwing(times, summary(0.12f, 0.02f)),
-        )
-        VideoScreen(VideoState.Review(swings, null, 0, times.topMs, still), VideoActions())
+    fun video() {
+        val swings = swing().recorded
+        val topMs = swings.first().times.topMs
+        val frame = swing().frameAt(topMs)
+        val still = Still(swing().pictureOf(frame).asImageBitmap(), frame)
+        capture("video") { VideoScreen(VideoState.Review(swings, null, 0, topMs, still), VideoActions()) }
     }
 
     @Test
-    fun details() = capture("details") {
-        val times = SwingTimes(addressMs = 1_200, topMs = 1_980, impactMs = 2_240)
-        val head = HeadMark(setupX = 222f, setupY = 134f, headX = 180f, headY = 134f, bodyHeight = 440f, tooMuch = true)
-        val photos = listOf(
-            SwingMoment.ADDRESS to times.addressMs,
-            SwingMoment.FURTHEST to times.topMs,
-            SwingMoment.IMPACT to times.impactMs,
-        ).map { (moment, ms) -> ShownPhoto(moment, GolferDrawing.at(ms).asImageBitmap(), head, golferInDrawing) }
-        val swing = SwingRecord(System.currentTimeMillis(), summary(0.12f, 0.02f), Tempo(720, 290))
-        SwingDetailsScreen(swing, photos, onBack = {})
+    fun details() {
+        val summary = measuredSwing()
+        val photos = summary.moments.map {
+            val frame = swing().frameAt(it.timeMs)
+            ShownPhoto(it.moment, swing().pictureOf(frame).asImageBitmap(), it.head, frame.points)
+        }
+        val record = SwingRecord(System.currentTimeMillis(), summary.head, summary.tempo)
+        capture("details") { SwingDetailsScreen(record, photos, onBack = {}) }
+    }
+
+    private fun measuredSwing() = swing().live.firstNotNullOf { (_, update) -> update.swing }
+
+    private fun SwingSummary.momentMs(moment: SwingMoment) = moments.first { it.moment == moment }.timeMs
+
+    private fun capturePractice(name: String, timeMs: Long, last: SwingSummary) {
+        val (frame, update) = swing().live.minBy { (frame, _) -> abs(frame.timeMs - timeMs) }
+        val picture = swing().pictureOf(frame).asImageBitmap()
+        capture(name, isCamera = true) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                PoseOverlay({ frame }, Modifier.fillMaxSize(), { update.sway })
+                PracticeControls(PracticeState(frame, update.sway, last), {}, {}, {}, {})
+            }
+        }
     }
 
     private fun capture(name: String, isCamera: Boolean = false, screen: @Composable () -> Unit) {
@@ -111,55 +120,23 @@ class ReadmeScreenshots {
         }
     }
 
-    @Composable
-    private fun Practice(
-        headX: Float,
-        hands: Pair<Float, Float>,
-        away: Float,
-        last: HeadSummary,
-    ) {
-        val isWarning = away > 0.10f
-        val sway = SwayState.Tracking(away, -0.01f, false, isWarning, false, 240f, 168f, 350f)
-        val frame = PoseFrame(golfer(headX, hands), 480, 640, 1)
-        val state = PracticeState(frame, sway, SwingSummary(last, tempo = Tempo(720, 290)))
-        val grass = Brush.verticalGradient(listOf(Color(0xFF6F8C86), Color(0xFF35523B)))
-        Box(Modifier.fillMaxSize().background(grass)) {
-            PoseOverlay({ frame }, Modifier.fillMaxSize(), { sway })
-            PracticeControls(state, {}, {}, {}, {})
-        }
-    }
-
-    /** The points that fit [GolferDrawing] at the top of the swing. */
-    private val golferInDrawing
-        get() = golfer(240f, 145f to 194f).map { it.copy(x = it.x - 60f, y = it.y * 1.27f - 82f) }
-
-    private fun golfer(headX: Float, hands: Pair<Float, Float>): List<BodyPoint> {
-        val (handX, handY) = hands
-        val lean = (headX - 240f) / 2
-        val body = with(MediaPipeLandmark) {
-            mapOf(
-                LEFT_EAR to (headX + 10 to 170f),
-                RIGHT_EAR to (headX - 10 to 170f),
-                LEFT_SHOULDER to (275 + lean to 230f),
-                RIGHT_SHOULDER to (205 + lean to 230f),
-                LEFT_ELBOW to ((275 + lean + handX) / 2 + 6 to (230 + handY) / 2),
-                RIGHT_ELBOW to ((205 + lean + handX) / 2 - 14 to (230 + handY) / 2 + 14),
-                LEFT_WRIST to (handX + 3 to handY),
-                RIGHT_WRIST to (handX - 3 to handY),
-                LEFT_HIP to (262f to 350f),
-                RIGHT_HIP to (218f to 350f),
-                LEFT_KNEE to (276f to 436f),
-                RIGHT_KNEE to (204f to 436f),
-                LEFT_ANKLE to (286f to 518f),
-                RIGHT_ANKLE to (194f to 518f),
-            )
-        }
-        return List(33) { i -> body[i]?.let { (x, y) -> BodyPoint(x, y, 1f) } ?: BodyPoint(0f, 0f, 0f) }
-    }
-
     private fun summary(away: Float, rise: Float) = HeadSummary(
         HeadPeak(away, SwingPhase.TOP),
         HeadPeak(rise, SwingPhase.DOWNSWING),
         tooMuch = away > 0.10f,
     )
+
+    /** Finding the body takes a while, so each video is read once for all tests. */
+    private companion object {
+        val swingVideo by lazy { PracticeVideo.find("swing") }
+        val steadyVideo by lazy { PracticeVideo.find("steady") }
+
+        fun swing() = needed(swingVideo)
+        fun steadySwing() = needed(steadyVideo)
+
+        fun needed(video: PracticeVideo?): PracticeVideo {
+            assumeTrue("No private videos on this computer", video != null)
+            return video!!
+        }
+    }
 }

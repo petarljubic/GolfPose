@@ -8,13 +8,13 @@ Put the phone in front of you and hit balls. The app follows your body through t
 
 <p align="center">
   <img src="docs/screenshots/start.png" width="16%" alt="Start screen with a choice of left-handed or right-handed, switches for sounds and swing photos, and a Start practice button">
-  <img src="docs/screenshots/steady.png" width="16%" alt="Camera screen with a skeleton at address, green brackets around the head and a steady last swing">
-  <img src="docs/screenshots/warning.png" width="16%" alt="Camera screen with a red warning, and an arrow showing that the head moved away from the target">
+  <img src="docs/screenshots/steady.png" width="16%" alt="Camera screen with a golfer starting the backswing, body points, green brackets around the head and a steady last swing">
+  <img src="docs/screenshots/warning.png" width="16%" alt="Camera screen with the golfer at the top of the swing, a red warning, and an arrow showing that the head moved away from the target">
   <img src="docs/screenshots/history.png" width="16%" alt="Swing history with four swings, 75% of them steady">
-  <img src="docs/screenshots/details.png" width="16%" alt="Swing details with a photo of a drawn golfer, body points, an arrow showing how far the head moved, and bars with the warning limits">
-  <img src="docs/screenshots/video.png" width="16%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
+  <img src="docs/screenshots/details.png" width="16%" alt="Swing details with a photo of the golfer, body points, an arrow showing how far the head moved, and bars with the warning limits">
+  <img src="docs/screenshots/video.png" width="16%" alt="Video analysis showing the golfer at the top of the swing, with body points on top">
 </p>
-<p align="center"><em>Sample data. In the app, the camera image is behind the skeleton.</em></p>
+<p align="center"><em>Me at the range. The body points and measurements come from the app, run on videos of my swings. The steady last swing is from a second video, and the history is sample data.</em></p>
 
 ## What it does
 
@@ -123,7 +123,7 @@ On Windows, use `gradlew.bat installDebug`.
 
 Check the code style with `./gradlew ktlintCheck`, and fix most problems with `./gradlew ktlintFormat`. GitHub runs the style check, build, unit tests and Android lint on every pull request. It cannot run the test with real swings, because those videos are private, or the screen tests.
 
-Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator). On Windows, in Git Bash, `scripts/emulator.sh` starts a temporary emulator and `scripts/screens.sh` runs the screen tests and updates the screenshots above.
+Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./gradlew connectedDebugAndroidTest` (needs a device or emulator). On Windows, in Git Bash, `scripts/emulator.sh` starts a temporary emulator and `scripts/screens.sh` runs the screen tests and updates the screenshots above. The ones with a golfer need my private videos, and stay as they are without them.
 
 ## Current limitations
 
