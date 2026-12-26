@@ -11,6 +11,9 @@ ADB=("${ANDROID_HOME:-$LOCALAPPDATA/Android/Sdk}/platform-tools/adb" -s emulator
 "${ADB[@]}" install -r -g app/build/outputs/apk/debug/app-debug.apk
 "${ADB[@]}" install -r -g app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
+# The README shows light mode.
+"${ADB[@]}" shell cmd uimode night no
+
 # "am instrument" exits with 0 even when tests fail.
 RESULT="$("${ADB[@]}" shell am instrument -w "$APP.test/androidx.test.runner.AndroidJUnitRunner")"
 echo "$RESULT"
