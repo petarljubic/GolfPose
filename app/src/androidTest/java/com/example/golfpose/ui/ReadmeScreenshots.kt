@@ -18,6 +18,7 @@ import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.pose.MediaPipeLandmark
 import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
@@ -29,6 +30,8 @@ import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
+import com.example.golfpose.ui.start.StartActions
+import com.example.golfpose.ui.start.StartScreen
 import com.example.golfpose.ui.theme.GolfTheme
 import com.example.golfpose.ui.video.Still
 import com.example.golfpose.ui.video.VideoActions
@@ -43,6 +46,9 @@ class ReadmeScreenshots {
 
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun start() = capture("start") { StartScreen(PracticeSettings(), StartActions()) }
 
     @Test
     fun steady() = capture("steady") {
@@ -99,7 +105,7 @@ class ReadmeScreenshots {
         val grass = Brush.verticalGradient(listOf(Color(0xFF6F8C86), Color(0xFF35523B)))
         Box(Modifier.fillMaxSize().background(grass)) {
             PoseOverlay({ frame }, Modifier.fillMaxSize(), { sway })
-            PracticeControls(state, {}, {}, {}, {})
+            PracticeControls(state, {}, {}, {})
         }
     }
 

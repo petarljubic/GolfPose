@@ -7,10 +7,11 @@ Put the phone in front of you and save your setup position. While you swing, the
 > **Status:** early version, in active development.
 
 <p align="center">
-  <img src="docs/screenshots/steady.png" width="24%" alt="Camera screen with a skeleton at address, a green crosshair on the head and a steady last swing">
-  <img src="docs/screenshots/warning.png" width="24%" alt="Camera screen with a red warning because the head is 13% away from the target">
-  <img src="docs/screenshots/history.png" width="24%" alt="Swing history with four swings, 75% of them steady">
-  <img src="docs/screenshots/video.png" width="24%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
+  <img src="docs/screenshots/start.png" width="19%" alt="Start screen with a choice of left-handed or right-handed, a sound switch and a Start practice button">
+  <img src="docs/screenshots/steady.png" width="19%" alt="Camera screen with a skeleton at address, a green crosshair on the head and a steady last swing">
+  <img src="docs/screenshots/warning.png" width="19%" alt="Camera screen with a red warning because the head is 13% away from the target">
+  <img src="docs/screenshots/history.png" width="19%" alt="Swing history with four swings, 75% of them steady">
+  <img src="docs/screenshots/video.png" width="19%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
 </p>
 <p align="center"><em>Sample data. In the app, the camera image is behind the skeleton.</em></p>
 
@@ -24,15 +25,17 @@ Put the phone in front of you and save your setup position. While you swing, the
 - Notices when your feet have moved and asks you to save your setup again.
 - Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
-- Opens with the front camera, so you can see the screen. You can switch to the back camera.
+- Remembers whether you swing left-handed or right-handed, and whether you want sound.
+- Starts practice with the front camera, so you can see the screen. You can switch to the back camera.
 
 ## How to use it
 
 1. Stand the phone upright and steady, **facing you** (chest side, not down the target line). Your head and feet must both be visible.
-2. Tap **Save setup**. You have 5 seconds to get into position.
-3. Hold still for about a second. A short beep means your setup is saved.
-4. Let your hands rest at the ball for about half a second, then swing. Listen for warnings.
-5. After the swing, read the summary at the bottom of the screen. It stays there until the next swing, so you can hit several shots from one setup.
+2. Choose **Left-handed** or **Right-handed**, and tap **Start practice**.
+3. Tap **Save setup**. You have 5 seconds to get into position.
+4. Hold still for about a second. A short beep means your setup is saved.
+5. Let your hands rest at the ball for about half a second, then swing. Listen for warnings.
+6. After the swing, read the summary at the bottom of the screen. It stays there until the next swing, so you can hit several shots from one setup.
 
 | Movement | Warning |
 | --- | --- |
@@ -45,12 +48,12 @@ Percentages are relative to your ear-to-ankle height at setup, so they do not de
 ### Analyze a video
 
 1. Film at normal speed, 60 fps if possible, with the camera **facing you** and your head and feet visible. Stand still at the ball for a moment before you swing, and keep filming until you finish.
-2. Tap the video button and choose the video. Nothing needs to be set up first.
+2. On the start screen, tap the video button and choose the video. Nothing needs to be set up first.
 3. Tap **Address**, **Top** or **Impact**, or drag the slider, to see that moment. If the points do not sit on your body, do not trust the numbers.
 
 Swings from videos are not added to the swing history.
 
-**Left-handed?** Video analysis works it out by itself. The live camera has no in-app setting yet. Change `SwayTracker(leftHanded = false)` to `true` in [PracticeViewModel.kt](app/src/main/java/com/example/golfpose/ui/practice/PracticeViewModel.kt).
+Video analysis works out by itself whether you swing left-handed or right-handed.
 
 ## How it works
 
@@ -71,6 +74,8 @@ For a video, the same steps run on every frame, up to about 60 per second, with 
 | [video](app/src/main/java/com/example/golfpose/video) | Reads video files and finds the body in each frame |
 | [ui/theme](app/src/main/java/com/example/golfpose/ui/theme) | Design system: colors, text sizes, spacing |
 | [ui/components](app/src/main/java/com/example/golfpose/ui/components) | Design system: panels, buttons, metrics |
+| [settings](app/src/main/java/com/example/golfpose/settings) | Remembers the swing side and sound choice |
+| [ui/start](app/src/main/java/com/example/golfpose/ui/start) | Start screen |
 | [ui/practice](app/src/main/java/com/example/golfpose/ui/practice) | Camera screen |
 | [ui/video](app/src/main/java/com/example/golfpose/ui/video) | Video analysis screen |
 | [ui/history](app/src/main/java/com/example/golfpose/ui/history) | History screen |
@@ -112,7 +117,8 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 - Live warnings can still sound in the follow-through, even though the summary ignores it.
 - It tracks the head relative to the feet. It does not analyse the club, the ball or the rest of the swing.
 - Measurements come from a single 2D camera, so treat them as a guide. Movement toward or away from the phone is not measured directly.
-- Handedness and warning limits can only be changed in code.
+- Live left-handed practice has only been tested with simulated swings.
+- Warning limits can only be changed in code.
 - `SwayTracker` does not have its own unit tests yet.
 
 ## Built with

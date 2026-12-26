@@ -35,11 +35,8 @@ import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
-fun PracticeRoute(
-    onHistory: () -> Unit,
-    onVideo: () -> Unit,
-    model: PracticeViewModel = viewModel(),
-) {
+fun PracticeRoute(onBack: () -> Unit, model: PracticeViewModel = viewModel()) {
+    LaunchedEffect(Unit) { model.useSavedSettings() }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         CameraPreview(model)
         PoseOverlay({ model.state.frame }, Modifier.fillMaxSize(), { model.state.sway })
@@ -47,8 +44,7 @@ fun PracticeRoute(
             state = model.state,
             onSaveSetup = model::saveSetup,
             onSwitchCamera = model::switchCamera,
-            onHistory = onHistory,
-            onVideo = onVideo,
+            onBack = onBack,
         )
     }
 }
@@ -72,8 +68,7 @@ fun PracticeControls(
     state: PracticeState,
     onSaveSetup: () -> Unit,
     onSwitchCamera: () -> Unit,
-    onHistory: () -> Unit,
-    onVideo: () -> Unit,
+    onBack: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
@@ -87,8 +82,7 @@ fun PracticeControls(
             Arrangement.spacedBy(Spacing.small),
             Alignment.CenterVertically,
         ) {
-            IconAction(R.drawable.ic_history, stringResource(R.string.golf_history), onHistory)
-            IconAction(R.drawable.ic_video, stringResource(R.string.golf_video), onVideo)
+            IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), onBack)
             PrimaryButton(stringResource(R.string.golf_set), onSaveSetup, Modifier.weight(1f))
             IconAction(
                 R.drawable.ic_switch_camera,
