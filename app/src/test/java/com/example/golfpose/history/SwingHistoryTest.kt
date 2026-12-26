@@ -3,6 +3,7 @@ package com.example.golfpose.history
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.SwingPhase
+import com.example.golfpose.swing.Tempo
 import java.io.File
 import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
@@ -27,7 +28,7 @@ class SwingHistoryTest {
 
     @Test
     fun keepsSwingsAfterRestart() = runBlocking {
-        val swings = listOf(swing(1), SwingRecord(2, head = null))
+        val swings = listOf(swing(1).copy(tempo = Tempo(600, 250)), SwingRecord(2, head = null))
         val history = SwingHistory(file)
         swings.forEach { history.add(it) }
         assertEquals(swings, history.swings.value)
@@ -80,5 +81,14 @@ class SwingHistoryTest {
         val swings = listOf(swing(1, tooMuch = true), swing(2, tooMuch = true), swing(3), SwingRecord(4))
         assertEquals(SteadyRate(steady = 1, measured = 2), swings.recentSteadyRate(limit = 2))
         assertNull(listOf(SwingRecord(1)).recentSteadyRate())
+    }
+
+    @Test
+    fun usualTempoIsTheMiddleOfTheLatestMeasuredSwings() {
+        fun timed(timeMs: Long, backswingMs: Long) = SwingRecord(timeMs, tempo = Tempo(backswingMs, 100))
+        val swings = listOf(timed(1, 900), timed(2, 200), timed(3, 800), timed(4, 300), SwingRecord(5))
+        assertEquals(UsualTempo(3f, measured = 3), swings.recentTempo(limit = 3))
+        assertEquals(UsualTempo(2.5f, measured = 2), swings.filter { it.timeMs % 2 == 0L }.recentTempo())
+        assertNull(listOf(SwingRecord(1)).recentTempo())
     }
 }

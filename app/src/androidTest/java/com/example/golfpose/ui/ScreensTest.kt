@@ -26,6 +26,7 @@ import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.SwingTimes
+import com.example.golfpose.swing.Tempo
 import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.history.ShownPhoto
 import com.example.golfpose.ui.history.SwingDetailsScreen
@@ -205,6 +206,31 @@ class ScreensTest {
         assertEquals(1_800L, moment)
         compose.onNodeWithText("Swing 2").performClick()
         assertEquals(1, selected)
+    }
+
+    @Test
+    fun tempoIsShownForEverySwingThatHasOne() {
+        val timed = SwingRecord(1, moved, Tempo(750, 300))
+        var screen by mutableStateOf("history")
+        compose.setContent {
+            GolfTheme {
+                when (screen) {
+                    "history" -> HistoryScreen(listOf(timed, SwingRecord(2, moved)), {}, {})
+                    "details" -> SwingDetailsScreen(timed, emptyList(), {})
+                    "practice" -> PracticeControls(PracticeState(lastSwing = SwingSummary(null, tempo = timed.tempo)), {}, {}, {}, {})
+                    else -> VideoScreen(
+                        VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2, timed.tempo), moved)), null),
+                        VideoActions(),
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Tempo, last 1").assertIsDisplayed()
+        compose.onAllNodesWithText("2.5:1").assertCountEquals(2)
+        for (next in listOf("details", "practice", "video")) {
+            screen = next
+            compose.onNodeWithText("2.5:1").assertIsDisplayed()
+        }
     }
 
     @Test

@@ -58,9 +58,14 @@
     <string name="golf_phase_downswing">in the downswing</string>
     <string name="golf_phase_impact">around impact</string>
 
+    <string name="golf_tempo">Tempo</string>
+    <string name="golf_tempo_ratio">%1$.1f:1</string>
+    <string name="golf_tempo_times">Backswing %1$.2f s, downswing %2$.2f s</string>
+
     <string name="golf_history_empty">No swings yet. Your swings appear here after you hit a shot.</string>
     <string name="golf_history_total">Swings</string>
     <string name="golf_history_steady">Steady, last %1$d</string>
+    <string name="golf_history_tempo">Tempo, last %1$d</string>
     <string name="golf_details">Show swing details</string>
     <string name="golf_day_time">%1$s, %2$s</string>
     <string name="golf_limit">Limit %1$d%%</string>

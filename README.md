@@ -25,9 +25,10 @@ Put the phone in front of you and hit balls. The app follows your body through t
 - Turns the status panel red when your head moves too far. It can also beep during the swing.
 - Marks where your head should be with green brackets. On a warning, red brackets show where your head is now, with an arrow from where it started.
 - Detects each full swing and names the problem in large text, such as “Head sway 12%, at the top”. Only movement before impact counts.
+- Shows your tempo: how long the backswing took compared with the downswing, such as “2.1:1”.
 - Can also measure against one saved setup. It then notices when your feet have moved and asks you to save it again.
-- Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
-- Shows the details of a swing when you tap it in the history: how far your head moved compared with the limits.
+- Keeps a history of your swings by day, with how often your head stayed steady and your usual tempo in the latest 20.
+- Shows the details of a swing when you tap it in the history: how far your head moved compared with the limits, and how long the backswing and downswing took.
 - Can save three photos of each swing, with the head movement drawn on top. This is off until you turn it on.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
 - Remembers whether you swing left-handed or right-handed, and whether you want sounds and swing photos.
@@ -56,6 +57,8 @@ If the app keeps missing your position, tap **Save setup**. You have 5 seconds t
 
 Percentages are relative to your ear-to-ankle height before the swing, so they do not depend on how far you stand from the phone.
 
+Tempo has no good or bad score. 3:1 is a common target, but good players differ a lot, so compare it with your own usual tempo.
+
 ### Analyze a video
 
 1. Film at normal speed, 60 fps if possible, with the camera **facing you** and your head and feet visible. Stand still at the ball for a moment before you swing, and keep filming until you finish.
@@ -73,6 +76,7 @@ Video analysis works out by itself whether you swing left-handed or right-handed
 3. When your hands leave the ball, the app looks back at the moment you stood still and takes the median position as your setup.
 4. After that, each frame of the swing is compared with it. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
 5. Swings are found from the path of the wrists: still at address, up, quickly down past the address position, and up on the other side. Impact is estimated as the moment the hands pass their address position. Head movement after impact is left out of the summary, because the head should turn and rise there.
+6. Tempo is timed from the hands: from when they leave the ball to the middle of their slowest part at the top, and from there to impact. A waggle before the swing is left out.
 
 For a video, the same steps run on every frame, up to about 60 per second, with no frames skipped to keep up. The app looks for swings in both directions and keeps the one that fits, which covers left-handed golfers and mirrored videos.
 
@@ -80,7 +84,7 @@ For a video, the same steps run on every frame, up to about 60 per second, with 
 | --- | --- |
 | [pose](app/src/main/java/com/example/golfpose/pose) | Camera, MediaPipe and body points |
 | [sway](app/src/main/java/com/example/golfpose/sway) | Saves the setup and measures head movement against it |
-| [swing](app/src/main/java/com/example/golfpose/swing) | Finds swings and summarises head movement |
+| [swing](app/src/main/java/com/example/golfpose/swing) | Finds swings, summarises head movement and measures tempo |
 | [history](app/src/main/java/com/example/golfpose/history) | Saves swings and their photos, and calculates totals |
 | [video](app/src/main/java/com/example/golfpose/video) | Reads video files and finds the body in each frame |
 | [ui/theme](app/src/main/java/com/example/golfpose/ui/theme) | Design system: colors, text sizes, spacing |
@@ -122,6 +126,8 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 ## Current limitations
 
 - Live swings are not recorded as video. Only the three photos can be looked at again, if you turned them on.
+- Tempo is an estimate. On 11 swings in the test videos, the downswing was up to about 55 ms off the times written by hand, which is enough to turn 2.3:1 into 2.9:1. Look at your usual tempo more than at one swing. The start of the backswing has not been checked by hand.
+- Tempo follows the hands, not the club, so other apps and sensors can give different numbers. It is left out when the hands were hidden for a moment, when the phone manages fewer than about 12 frames per second, or when a video starts too late. Swings saved by older versions have none.
 - Swing photos have only been tested with a drawn golfer. They are small camera images, and fast hands and the club will be blurry. The time of impact is an estimate, so that photo can be slightly early or late.
 - Slow-motion videos usually will not work, because the swing seems to take too long.
 - If a video starts less than about 0.2 seconds before the swing, the swing is found but the head is not measured. Later swings in the same video need about half a second of standing still first, and all swings should face the same way.

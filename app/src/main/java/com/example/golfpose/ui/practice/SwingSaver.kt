@@ -17,7 +17,7 @@ class SwingSaver(
         val taken = swing.moments.mapNotNull { moment ->
             images.jpegAt(moment.timeMs)?.let { SwingPhoto(moment.moment, moment.head, it) }
         }
-        history.add(SwingRecord(nowMs, swing.head))
+        history.add(SwingRecord(nowMs, swing.head, swing.tempo))
         if (taken.isNotEmpty()) photos.save(nowMs, taken)
     }
 }

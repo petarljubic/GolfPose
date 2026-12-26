@@ -36,12 +36,15 @@ import com.example.golfpose.R
 import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.history.byDay
 import com.example.golfpose.history.recentSteadyRate
+import com.example.golfpose.history.recentTempo
 import com.example.golfpose.ui.components.ConfirmDialog
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.Metric
 import com.example.golfpose.ui.components.ScreenHeader
+import com.example.golfpose.ui.components.TempoRow
 import com.example.golfpose.ui.components.Verdict
+import com.example.golfpose.ui.components.ratioLabel
 import com.example.golfpose.ui.theme.Spacing
 import java.time.ZoneId
 
@@ -136,6 +139,13 @@ private fun Totals(swings: List<SwingRecord>) {
                     Modifier.weight(1f),
                 )
             }
+            swings.recentTempo()?.let { tempo ->
+                Metric(
+                    stringResource(R.string.golf_history_tempo, tempo.measured),
+                    ratioLabel(tempo.ratio),
+                    Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -167,5 +177,6 @@ private fun SwingItem(
             }
         }
         HeadPeaks(swing.head)
+        TempoRow(swing.tempo)
     }
 }

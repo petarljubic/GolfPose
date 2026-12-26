@@ -21,7 +21,7 @@ class AutomaticSwingDetector(private val leftHanded: Boolean) {
         if (!finder.isFollowingSwing) bodyHeight = recentBodyHeight(frame.timeMs)
         val hands = bodyHeight?.let { frame.points?.hands(frame.timeMs, it, sides.targetSign(mirrored)) }
         val swing = finder.update(frame.timeMs, hands)
-        val summary = swing?.let { measurement?.summarize(it) ?: SwingSummary(null) }
+        val summary = swing?.let { measurement?.summarize(it) ?: SwingSummary(null, tempo = it.tempo) }
         state = follow(frame, mirrored) ?: stateBetweenSwings(frame)
         return summary
     }
