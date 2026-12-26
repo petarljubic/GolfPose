@@ -5,8 +5,8 @@ import kotlin.math.abs
 
 class SwayTracker(
     private val leftHanded: Boolean = false,
-    maxBack: Float = 0.10f,
-    maxRise: Float = 0.05f,
+    maxBack: Float = MAX_HEAD_SWAY,
+    maxRise: Float = MAX_HEAD_LIFT,
     private val countdownMs: Long = 5_000,
     captureMs: Long = 1_000,
 ) {

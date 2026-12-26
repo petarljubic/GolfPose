@@ -16,7 +16,6 @@ import com.example.golfpose.ui.components.Metric
 import com.example.golfpose.ui.components.heightLabel
 import com.example.golfpose.ui.components.percent
 import com.example.golfpose.ui.components.sideLabel
-import com.example.golfpose.ui.theme.GolfColors
 
 @Composable
 internal fun StatusPanel(state: PracticeState) {
@@ -64,4 +63,6 @@ private fun LiveMovement(sway: SwayState.Tracking) {
     }
 }
 
-private fun metricColor(warn: Boolean) = if (warn) GolfColors.warning else Color.Unspecified
+@Composable
+private fun metricColor(warn: Boolean) =
+    if (warn) MaterialTheme.colorScheme.error else Color.Unspecified

@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +29,6 @@ import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.PrimaryButton
 import com.example.golfpose.ui.components.Verdict
-import com.example.golfpose.ui.theme.GolfColors
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
@@ -49,7 +49,7 @@ internal fun ColumnScope.SwingReview(review: VideoState.Review, actions: VideoAc
 internal fun SideViewWarning() {
     Text(
         stringResource(R.string.golf_video_side),
-        color = GolfColors.warning,
+        color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodyMedium,
     )
 }
@@ -106,6 +106,7 @@ private fun MomentPicker(times: SwingTimes, timeMs: Long, onShow: (Long) -> Unit
         onValueChange = { onShow(it.toLong()) },
         modifier = Modifier.semantics { contentDescription = description },
         valueRange = times.addressMs.toFloat()..(times.impactMs + FOLLOW_THROUGH_MS).toFloat(),
+        colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant),
     )
 }
 

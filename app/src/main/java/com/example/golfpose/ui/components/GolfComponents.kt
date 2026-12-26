@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -57,7 +58,11 @@ fun Metric(label: String, value: String, modifier: Modifier = Modifier, color: C
 
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick, modifier.heightIn(min = 56.dp)) { Text(text) }
+    Button(
+        onClick,
+        modifier.heightIn(min = 60.dp),
+        colors = ButtonDefaults.buttonColors(GolfColors.lime, GolfColors.ink),
+    ) { Text(text) }
 }
 
 @Composable

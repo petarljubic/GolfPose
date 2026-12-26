@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -61,7 +62,7 @@ class ScreensTest {
 
     @Test
     fun appOpensOnStartAndComesBackToIt() {
-        compose.setContent { GolfTheme { GolfPoseApp() } }
+        compose.setContent { GolfPoseApp() }
         for (screen in listOf("Swing history", "Analyze a video")) {
             compose.onNodeWithContentDescription(screen).performClick()
             compose.onNodeWithText("Start practice").assertDoesNotExist()
@@ -74,11 +75,19 @@ class ScreensTest {
     fun practiceShowsLiveMovementAndLastSwing() {
         val sway = SwayState.Tracking(0.13f, 0.02f, false, true, false, 0f, 0f, 1f)
         compose.setContent {
-            GolfTheme { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}) }
+            GolfTheme(isCamera = true) { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}) }
         }
         compose.onNodeWithText("13%").assertIsDisplayed()
-        compose.onNodeWithText("Moved too much").assertIsDisplayed()
-        compose.onNodeWithText("12%, at the top").assertIsDisplayed()
+        compose.onNodeWithText("12%").assertIsDisplayed()
+        compose.onNodeWithText("Head sway").assertIsDisplayed()
+        compose.onNodeWithText("Away from target 12%, Down 4%").assertIsDisplayed()
+    }
+
+    @Test
+    fun practiceSaysWhenASwingWasNotMeasured() {
+        val state = PracticeState(lastSwing = SwingSummary(null))
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}) } }
+        compose.onNodeWithText("Not measured").assertIsDisplayed()
     }
 
     @Test
@@ -86,6 +95,7 @@ class ScreensTest {
         val swing = SwingRecord(1, moved)
         compose.setContent { GolfTheme { HistoryScreen(listOf(swing, swing), {}, {}) } }
         compose.onAllNodesWithContentDescription("Delete swing").assertCountEquals(2)
+        compose.onAllNodesWithText("Head sway 12%").assertCountEquals(2)
     }
 
     @Test

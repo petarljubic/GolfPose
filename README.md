@@ -8,8 +8,8 @@ Put the phone in front of you and save your setup position. While you swing, the
 
 <p align="center">
   <img src="docs/screenshots/start.png" width="19%" alt="Start screen with a choice of left-handed or right-handed, a sound switch and a Start practice button">
-  <img src="docs/screenshots/steady.png" width="19%" alt="Camera screen with a skeleton at address, a green crosshair on the head and a steady last swing">
-  <img src="docs/screenshots/warning.png" width="19%" alt="Camera screen with a red warning because the head is 13% away from the target">
+  <img src="docs/screenshots/steady.png" width="19%" alt="Camera screen with a skeleton at address, green brackets around the head and a steady last swing">
+  <img src="docs/screenshots/warning.png" width="19%" alt="Camera screen with a red warning, and an arrow showing that the head moved away from the target">
   <img src="docs/screenshots/history.png" width="19%" alt="Swing history with four swings, 75% of them steady">
   <img src="docs/screenshots/video.png" width="19%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
 </p>
@@ -20,8 +20,8 @@ Put the phone in front of you and save your setup position. While you swing, the
 - Draws a live skeleton over the camera preview, using MediaPipe pose detection.
 - Shows how far your head has moved from its setup position: away from or toward the target, and up or down.
 - Turns the status panel red and plays an alert when your head moves too far.
-- Draws a crosshair where your head should be: green when you are fine, red on a warning.
-- Detects each full swing and shows a summary: your largest head movement before impact, and when it happened.
+- Marks where your head should be with green brackets. On a warning, red brackets show where your head is now, with an arrow from where it started.
+- Detects each full swing and names the problem in large text, such as “Head sway 12%, at the top”. Only movement before impact counts.
 - Notices when your feet have moved and asks you to save your setup again.
 - Keeps a history of your swings by day, with how often your head stayed steady in the latest 20.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
@@ -123,4 +123,4 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 
 ## Built with
 
-Kotlin, [Jetpack Compose](https://developer.android.com/compose), [CameraX](https://developer.android.com/media/camera/camerax) and [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker).
+Kotlin, [Jetpack Compose](https://developer.android.com/compose), [CameraX](https://developer.android.com/media/camera/camerax) and [MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker). The font is [Geist](https://github.com/vercel/geist-font), under the [SIL Open Font License](app/src/main/assets/Geist-OFL.txt).

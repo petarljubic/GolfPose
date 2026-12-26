@@ -6,11 +6,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.pose.MediaPipeLandmark
 import com.example.golfpose.pose.PoseFrame
+import com.example.golfpose.pose.earsOrNull
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.ui.theme.GolfColors
 import kotlin.math.min
@@ -26,7 +26,7 @@ fun PoseOverlay(
         val sway = readSway()
         val image = FitCenterScaling(frame, size.width, size.height)
         frame.points?.let { drawSkeleton(it, image) }
-        if (sway is SwayState.Tracking && !sway.feetMoved) drawCrosshair(sway, image)
+        if (sway is SwayState.Tracking && !sway.feetMoved) drawHead(sway, frame, image)
     }
 }
 
@@ -43,27 +43,27 @@ private fun DrawScope.drawSkeleton(points: List<BodyPoint>, image: FitCenterScal
     for ((a, b) in BONES) {
         if (points[a].isVisible && points[b].isVisible) {
             drawLine(
-                GolfColors.skeleton,
+                Color.White,
                 image.point(points[a]),
                 image.point(points[b]),
-                strokeWidth = 3.dp.toPx(),
+                strokeWidth = 2.dp.toPx(),
             )
         }
     }
     for (joint in JOINTS) {
-        if (points[joint].isVisible) drawCircle(Color.White, 5.dp.toPx(), image.point(points[joint]))
+        if (points[joint].isVisible) drawCircle(GolfColors.lime, 4.dp.toPx(), image.point(points[joint]))
     }
 }
 
-private fun DrawScope.drawCrosshair(sway: SwayState.Tracking, image: FitCenterScaling) {
-    val color = if (sway.isWarning) GolfColors.warning else GolfColors.steady
-    val center = image.point(sway.targetX, sway.targetY)
-    val bodyHeight = sway.bodyHeight * image.scale
-    val arm = bodyHeight * 0.15f
-    val width = 2.dp.toPx()
-    drawLine(color, center - Offset(arm, 0f), center + Offset(arm, 0f), width)
-    drawLine(color, center - Offset(0f, arm), center + Offset(0f, arm), width)
-    drawCircle(color, bodyHeight * 0.095f, center, style = Stroke(width))
+private fun DrawScope.drawHead(sway: SwayState.Tracking, frame: PoseFrame, image: FitCenterScaling) {
+    val setup = image.point(sway.targetX, sway.targetY)
+    val radius = sway.bodyHeight * image.scale * 0.11f
+    val ears = frame.points?.earsOrNull()
+    if (sway.isWarning && ears != null) {
+        drawMovedHead(setup, image.point(ears.x, ears.y), radius)
+    } else {
+        drawSteadyHead(setup, radius)
+    }
 }
 
 private val BONES = with(MediaPipeLandmark) {
