@@ -37,6 +37,7 @@ import com.example.golfpose.swing.HeadMark
 import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadLimits
+import com.example.golfpose.ui.components.HipSlideRow
 import com.example.golfpose.ui.components.MarkedPhoto
 import com.example.golfpose.ui.components.ScreenHeader
 import com.example.golfpose.ui.components.TempoDetails
@@ -69,7 +70,12 @@ fun SwingDetailsScreen(swing: SwingRecord, photos: List<ShownPhoto>?, onBack: ()
                 Verdict(swing.head)
                 HeadLimits(swing.head)
             }
-            swing.tempo?.let { GolfPanel { TempoDetails(it) } }
+            if (swing.hips != null || swing.tempo != null) {
+                GolfPanel {
+                    HipSlideRow(swing.hips)
+                    swing.tempo?.let { TempoDetails(it) }
+                }
+            }
         }
     }
 }

@@ -9,6 +9,7 @@ internal class PoseInBodyHeights(
     val up: Float,
     val back: Float = 0f,
     val rise: Float = 0f,
+    val hips: Float = 0f,
 )
 
 internal val address = PoseInBodyHeights(0, 0f, 0.5f)
@@ -32,6 +33,7 @@ internal class Simulation(
     targetIsLeft: Boolean = false,
     private val handsVisible: (Long) -> Boolean = { true },
     private val headVisible: (Long) -> Boolean = { true },
+    private val hipsVisible: (Long) -> Boolean = { true },
     private val shoulderWidth: (Long) -> Float = { 0.24f },
 ) {
     private val sign = if (targetIsLeft) -1f else 1f
@@ -54,6 +56,8 @@ internal class Simulation(
         for (i in 7..8) put(i, -mix { it.back }, 1 + mix { it.rise }, headVisible(t))
         put(11, shoulderWidth(t) / 2, 0.85f)
         put(12, -shoulderWidth(t) / 2, 0.85f)
+        put(23, 0.08f - mix { it.hips }, 0.5f, hipsVisible(t))
+        put(24, -0.08f - mix { it.hips }, 0.5f, hipsVisible(t))
         for (i in 15..16) put(i, mix { it.toward }, mix { it.up }, handsVisible(t))
         for (i in 27..28) put(i, 0f, 0f)
         return points

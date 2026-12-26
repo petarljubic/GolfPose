@@ -58,6 +58,10 @@
     <string name="golf_phase_downswing">in the downswing</string>
     <string name="golf_phase_impact">around impact</string>
 
+    <string name="golf_hips">Hip slide</string>
+    <string name="golf_hips_moved_toward">%1$d%% away, %2$d%% toward at impact</string>
+    <string name="golf_hips_stayed_away">%1$d%% away, still %2$d%% at impact</string>
+
     <string name="golf_tempo">Tempo</string>
     <string name="golf_tempo_ratio">%1$.1f:1</string>
     <string name="golf_tempo_times">Backswing %1$.2f s, downswing %2$.2f s</string>
@@ -89,7 +93,7 @@
     <string name="golf_video_failed">Couldn’t read this video. %1$s</string>
     <string name="golf_video_no_swings">No swing found. The video must play at normal speed, show the whole swing, and start with you standing still at the ball.</string>
     <string name="golf_video_no_body">Couldn’t see your head and feet in this video.</string>
-    <string name="golf_video_side">This looks filmed from the side. Head movement toward or away from the target is only right when the camera faces your chest.</string>
+    <string name="golf_video_side">This looks filmed from the side. Head and hip movement toward or away from the target is only right when the camera faces your chest.</string>
     <string name="golf_video_swing">Swing %1$d</string>
     <string name="golf_video_address">Address</string>
     <string name="golf_video_top">Top</string>

@@ -23,6 +23,7 @@ import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.HipSlide
 import com.example.golfpose.swing.RecordedSwing
 import com.example.golfpose.swing.RecordingProblem
 import com.example.golfpose.swing.SwingMoment
@@ -249,6 +250,29 @@ class ScreensTest {
         for (next in listOf("details", "practice", "video")) {
             screen = next
             compose.onNodeWithText("2.5:1").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun hipSlideIsShownForEverySwingThatHasOne() {
+        val hips = HipSlide(0.05f, -0.07f)
+        var screen by mutableStateOf("details")
+        compose.setContent {
+            GolfTheme {
+                when (screen) {
+                    "details" -> SwingDetailsScreen(SwingRecord(1, moved, hips = hips), emptyList(), {})
+                    "practice" ->
+                        PracticeControls(PracticeState(lastSwing = SwingSummary(moved, hips = hips)), {}, {}, {}, {})
+                    else -> VideoScreen(
+                        VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2), moved, hips)), null),
+                        VideoActions(),
+                    )
+                }
+            }
+        }
+        for (next in listOf("details", "practice", "video")) {
+            screen = next
+            compose.onNodeWithText("5% away, 7% toward at impact").assertIsDisplayed()
         }
     }
 

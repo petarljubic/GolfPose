@@ -4,7 +4,7 @@ import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.sway.SwayTracker
 
-/** Measures the head during one swing, against where it was just before the takeaway. */
+/** Measures the head and hips during one swing, against where they were just before the takeaway. */
 internal class SwingMeasurement(
     frames: List<PoseFrame>,
     addressMs: Long,

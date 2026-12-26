@@ -7,7 +7,7 @@ import com.example.golfpose.pose.earsOrNull
 import com.example.golfpose.sway.SwayTracker
 import kotlin.math.abs
 
-data class RecordedSwing(val times: SwingTimes, val head: HeadSummary?)
+data class RecordedSwing(val times: SwingTimes, val head: HeadSummary?, val hips: HipSlide? = null)
 
 enum class RecordingProblem { BODY_NOT_VISIBLE, FILMED_FROM_THE_SIDE }
 
@@ -25,7 +25,7 @@ fun analyzeRecording(frames: List<PoseFrame>): RecordingAnalysis {
 
     val addresses = swings.map { it.setupTimes() }
     return RecordingAnalysis(
-        swings.map { RecordedSwing(it, measureHead(frames, it, leftHanded)) },
+        swings.map { measure(frames, it, leftHanded) },
         RecordingProblem.FILMED_FROM_THE_SIDE.takeIf { isFilmedFromTheSide(frames, addresses, bodyHeight) },
     )
 }
@@ -42,10 +42,11 @@ private fun findSwings(frames: List<PoseFrame>, bodyHeight: Float, targetSign: F
     return opening.take(1) + swings
 }
 
-private fun measureHead(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: Boolean): HeadSummary? {
+private fun measure(frames: List<PoseFrame>, swing: SwingTimes, leftHanded: Boolean): RecordedSwing {
     val measurement = SwingMeasurement(frames, swing.addressMs, leftHanded, mirrored = false)
     frames.filter { it.timeMs > swing.addressMs && it.timeMs <= swing.impactMs }.forEach(measurement::follow)
-    return measurement.summarize(swing).head
+    val summary = measurement.summarize(swing)
+    return RecordedSwing(swing, summary.head, summary.hips)
 }
 
 private fun SwingTimes.setupTimes() = addressMs - ADDRESS_MS..addressMs

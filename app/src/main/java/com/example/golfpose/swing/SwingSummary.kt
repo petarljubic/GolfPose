@@ -28,4 +28,5 @@ data class SwingSummary(
     val head: HeadSummary?,
     val moments: List<KeyMoment> = emptyList(),
     val tempo: Tempo? = null,
+    val hips: HipSlide? = null,
 )
