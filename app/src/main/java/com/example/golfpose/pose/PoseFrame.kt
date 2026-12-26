@@ -47,6 +47,8 @@ class Midpoint(a: BodyPoint, b: BodyPoint) {
 
 fun List<BodyPoint>.anklesOrNull() = midpointOrNull(MediaPipeLandmark.LEFT_ANKLE, MediaPipeLandmark.RIGHT_ANKLE)
 
+fun List<BodyPoint>.hipsOrNull() = midpointOrNull(MediaPipeLandmark.LEFT_HIP, MediaPipeLandmark.RIGHT_HIP)
+
 fun List<BodyPoint>.earsOrNull() = midpointOrNull(MediaPipeLandmark.LEFT_EAR, MediaPipeLandmark.RIGHT_EAR)
 
 fun List<BodyPoint>.handsFromAnyVisibleWrist(): Midpoint? {

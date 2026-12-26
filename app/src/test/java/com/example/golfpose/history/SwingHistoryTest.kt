@@ -2,6 +2,7 @@ package com.example.golfpose.history
 
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
+import com.example.golfpose.swing.HipSlide
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.Tempo
 import java.io.File
@@ -28,7 +29,8 @@ class SwingHistoryTest {
 
     @Test
     fun keepsSwingsAfterRestart() = runBlocking {
-        val swings = listOf(swing(1).copy(tempo = Tempo(600, 250)), SwingRecord(2, head = null))
+        val swings =
+            listOf(swing(1).copy(tempo = Tempo(600, 250), hips = HipSlide(0.05f, -0.06f)), SwingRecord(2, head = null))
         val history = SwingHistory(file)
         swings.forEach { history.add(it) }
         assertEquals(swings, history.swings.value)

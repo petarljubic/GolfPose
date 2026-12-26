@@ -43,11 +43,11 @@ class RealSwingsTest {
             val normal = expected.filter { it.kind == "normal" }
             val wanted = analyzeRecording(frames).swings
                 .filter { swing -> normal.any { swing.times.matches(it) } }
-                .map { it.head to it.times.tempo }
+                .map { Triple(it.head, it.times.tempo, it.hips) }
             val detector = AutomaticSwingDetector(leftHanded = false)
             val live = frames.mapNotNull { detector.update(it, mirrored = false) }
                 .filter { it.head != null }
-                .map { it.head to it.tempo }
+                .map { Triple(it.head, it.tempo, it.hips) }
             println("$video live: $live")
             assertEquals(video, normal.size, live.size)
             assertEquals(video, wanted, live)

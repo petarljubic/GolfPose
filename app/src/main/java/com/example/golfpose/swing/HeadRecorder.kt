@@ -36,7 +36,7 @@ internal class HeadRecorder {
             HeadFault.LIFT -> rise.time
             null -> null
         }
-        return SwingSummary(summary, keyMoments(swing, samples, faultMs), swing.tempo)
+        return SwingSummary(summary, keyMoments(swing, samples, faultMs), swing.tempo, samples.hipSlide(swing))
     }
 
     private fun List<HeadSample>.peakSample(

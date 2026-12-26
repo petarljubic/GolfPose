@@ -21,6 +21,8 @@ sealed interface SwayState {
         val targetX: Float,
         val targetY: Float,
         val bodyHeight: Float,
+        /** Null when the hips are hidden. They never cause a warning. */
+        val hipsAwayFromTarget: Float? = null,
     ) : SwayState {
         val isWarning get() = warnSway || warnRise
     }

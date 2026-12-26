@@ -59,7 +59,7 @@ class ReadmeScreenshots {
     fun steady() {
         val takeaway = swing().live.first { (_, update) -> update.sway is SwayState.Tracking }.first.timeMs
         val last = steadySwing().recorded.first { it.head?.tooMuch == false }
-        capturePractice("steady", takeaway + 200, SwingSummary(last.head, tempo = last.times.tempo))
+        capturePractice("steady", takeaway + 200, SwingSummary(last.head, tempo = last.times.tempo, hips = last.hips))
     }
 
     @Test
@@ -91,7 +91,7 @@ class ReadmeScreenshots {
             val frame = swing().frameAt(it.timeMs)
             ShownPhoto(it.moment, swing().pictureOf(frame).asImageBitmap(), it.head, frame.points)
         }
-        val record = SwingRecord(System.currentTimeMillis(), summary.head, summary.tempo)
+        val record = SwingRecord(System.currentTimeMillis(), summary.head, summary.tempo, summary.hips)
         capture("details") { SwingDetailsScreen(record, photos, onBack = {}) }
     }
 
