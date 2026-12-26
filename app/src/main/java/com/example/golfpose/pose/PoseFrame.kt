@@ -1,6 +1,14 @@
 package com.example.golfpose.pose
 
-data class BodyPoint(val x: Float, val y: Float, val visibility: Float) {
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class BodyPoint(
+    @SerialName("x") val x: Float,
+    @SerialName("y") val y: Float,
+    @SerialName("visibility") val visibility: Float,
+) {
     val isVisible get() = visibility >= MIN_VISIBILITY
 
     private companion object {

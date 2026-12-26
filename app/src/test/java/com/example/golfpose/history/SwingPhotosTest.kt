@@ -1,5 +1,6 @@
 package com.example.golfpose.history
 
+import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.swing.HeadMark
 import com.example.golfpose.swing.SwingMoment
 import java.io.File
@@ -18,9 +19,10 @@ class SwingPhotosTest {
     val temporary = TemporaryFolder()
     private val folder by lazy { File(temporary.root, "photos") }
     private val mark = HeadMark(1f, 2f, 3f, 4f, 5f, tooMuch = true)
+    private val body = listOf(BodyPoint(10f, 20f, 0.9f), BodyPoint(30f, 40f, 0.1f))
     private val taken = listOf(
         SwingPhoto(SwingMoment.ADDRESS, null, byteArrayOf(1)),
-        SwingPhoto(SwingMoment.FURTHEST, mark, byteArrayOf(2, 3)),
+        SwingPhoto(SwingMoment.FURTHEST, mark, byteArrayOf(2, 3), body),
     )
 
     private fun SwingPhotos.has(swingMs: Long) = runBlocking { load(swingMs).isNotEmpty() }
@@ -31,7 +33,18 @@ class SwingPhotosTest {
         val loaded = SwingPhotos(folder).load(7)
         assertEquals(listOf(SwingMoment.ADDRESS, SwingMoment.FURTHEST), loaded.map { it.moment })
         assertEquals(listOf(null, mark), loaded.map { it.head })
+        assertEquals(listOf(null, body), loaded.map { it.body })
         assertArrayEquals(byteArrayOf(2, 3), loaded[1].jpeg)
+    }
+
+    @Test
+    fun readsPhotosSavedByEarlierVersions() = runBlocking {
+        val saved = folder.resolve("7").apply { mkdirs() }
+        saved.resolve("photos.json").writeText("""[{"moment":"TOP"}]""")
+        saved.resolve("top.jpg").writeBytes(byteArrayOf(4))
+        val photo = SwingPhotos(folder).load(7).single()
+        assertEquals(null, photo.body)
+        assertArrayEquals(byteArrayOf(4), photo.jpeg)
     }
 
     @Test

@@ -27,7 +27,11 @@ class PoseAnalyzer(
     private val landmarker: PoseLandmarker = PoseLandmarker.createFromOptions(
         context,
         poseOptions(RunningMode.LIVE_STREAM)
-            .setResultListener { result, image -> onFrame(result.toPoseFrame(image.width, image.height)) }
+            .setResultListener { result, image ->
+                val frame = result.toPoseFrame(image.width, image.height)
+                images.addBody(frame)
+                onFrame(frame)
+            }
             .setErrorListener { onError(it) }
             .build(),
     )

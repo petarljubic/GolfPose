@@ -11,7 +11,7 @@ Put the phone in front of you and hit balls. The app follows your body through t
   <img src="docs/screenshots/steady.png" width="16%" alt="Camera screen with a skeleton at address, green brackets around the head and a steady last swing">
   <img src="docs/screenshots/warning.png" width="16%" alt="Camera screen with a red warning, and an arrow showing that the head moved away from the target">
   <img src="docs/screenshots/history.png" width="16%" alt="Swing history with four swings, 75% of them steady">
-  <img src="docs/screenshots/details.png" width="16%" alt="Swing details with a photo of a drawn golfer, an arrow showing how far the head moved, and bars with the warning limits">
+  <img src="docs/screenshots/details.png" width="16%" alt="Swing details with a photo of a drawn golfer, body points, an arrow showing how far the head moved, and bars with the warning limits">
   <img src="docs/screenshots/video.png" width="16%" alt="Video analysis showing a drawn golfer at the top of the swing, with body points on top">
 </p>
 <p align="center"><em>Sample data. In the app, the camera image is behind the skeleton.</em></p>
@@ -29,7 +29,7 @@ Put the phone in front of you and hit balls. The app follows your body through t
 - Can also measure against one saved setup. It then notices when your feet have moved and asks you to save it again.
 - Keeps a history of your swings by day, with how often your head stayed steady and your usual tempo in the latest 20.
 - Shows the details of a swing when you tap it in the history: how far your head moved compared with the limits, and how long the backswing and downswing took.
-- Can save three photos of each swing, with the head movement drawn on top. This is off until you turn it on.
+- Can save three photos of each swing, with the head movement and your body points drawn on top. This is off until you turn it on.
 - Analyzes a video from your phone: finds each swing, measures your head, and shows any moment of the swing with the body points drawn on top.
 - Remembers whether you swing left-handed or right-handed, and whether you want sounds and swing photos.
 - Follows the light or dark mode of your phone. The camera screen is always dark, so it is easier to read from a distance.
@@ -45,7 +45,7 @@ Put the phone in front of you and hit balls. The app follows your body through t
 
 You can turn sounds off on the start screen, or add a **Beep during the swing**.
 
-Turn on **Swing photos** on the start screen to save three photos of each swing: at address, at the top and at impact. If your head moved too much, the photo at the top is replaced by the moment it moved furthest. To see them, open the swing history and tap a swing.
+Turn on **Swing photos** on the start screen to save three photos of each swing: at address, at the top and at impact. If your head moved too much, the photo at the top is replaced by the moment it moved furthest. To see them, open the swing history and tap a swing. The round button in the corner of the photo hides the body points.
 
 If the app keeps missing your position, tap **Save setup**. You have 5 seconds to get into position, then hold still for about a second until you hear a beep. All swings are then measured against that setup, until you tap **Clear saved setup**.
 
@@ -101,7 +101,7 @@ The warning limits are in [WarningLimits.kt](app/src/main/java/com/example/golfp
 
 Pose detection runs on the phone, with the model bundled in the app. GolfPose does not upload any photos or video, and it only sees the videos you choose.
 
-Swing photos are saved only if you turn them on. To catch the right moments, the app then keeps the last 7 seconds of camera images in memory while the camera screen is open. The three photos of each swing go to the app's private storage, not the gallery, and are left out of Android backups. Only the latest 50 swings keep their photos. Deleting a swing deletes its photos, and turning swing photos off offers to delete all of them.
+Swing photos are saved only if you turn them on. To catch the right moments, the app then keeps the last 7 seconds of camera images in memory while the camera screen is open. The three photos of each swing, with their body points, go to the app's private storage, not the gallery, and are left out of Android backups. Only the latest 50 swings keep their photos. Deleting a swing deletes its photos, and turning swing photos off offers to delete all of them.
 
 The swing history holds only times and measurements, in the app's private storage. If Android backup is on, it is included in your device backup. The MediaPipe library does add internet permission and a Google telemetry component to the built app.
 
@@ -130,7 +130,7 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 - Live swings are not recorded as video. Only the three photos can be looked at again, if you turned them on.
 - Tempo is an estimate. On 11 swings in the test videos, the downswing was up to about 55 ms off the times written by hand, which is enough to turn 2.3:1 into 2.9:1. Look at your usual tempo more than at one swing. The start of the backswing has not been checked by hand.
 - Tempo follows the hands, not the club, so other apps and sensors can give different numbers. It is left out when the hands were hidden for a moment, when the phone manages fewer than about 12 frames per second, or when a video starts too late. Swings saved by older versions have none.
-- Swing photos have only been tested with a drawn golfer. They are small camera images, and fast hands and the club will be blurry. The time of impact is an estimate, so that photo can be slightly early or late.
+- Swing photos have only been tested with a drawn golfer. They are small camera images, and fast hands and the club will be blurry. The time of impact is an estimate, so that photo can be slightly early or late. Points on the hands can be off there too. Photos from older versions have no body points.
 - Slow-motion videos usually will not work, because the swing seems to take too long.
 - If a video starts less than about 0.2 seconds before the swing, the swing is found but the head is not measured. Later swings in the same video need about half a second of standing still first, and all swings should face the same way.
 - Analysis can take longer than the video itself, so trim long videos first.

@@ -80,7 +80,7 @@ class ReadmeScreenshots {
         val times = SwingTimes(addressMs = 1_200, topMs = 1_980, impactMs = 2_240, Tempo(720, 290))
         val still = Still(
             GolferDrawing.at(times.topMs).asImageBitmap(),
-            PoseFrame(golfer(240f, 145f to 194f).map { it.copy(x = it.x - 60f, y = it.y * 1.27f - 82f) }, 360, 640, 1),
+            PoseFrame(golferInDrawing, 360, 640, 1),
         )
         val swings = listOf(
             RecordedSwing(times, summary(0.04f, -0.03f)),
@@ -97,7 +97,7 @@ class ReadmeScreenshots {
             SwingMoment.ADDRESS to times.addressMs,
             SwingMoment.FURTHEST to times.topMs,
             SwingMoment.IMPACT to times.impactMs,
-        ).map { (moment, ms) -> ShownPhoto(moment, GolferDrawing.at(ms).asImageBitmap(), head) }
+        ).map { (moment, ms) -> ShownPhoto(moment, GolferDrawing.at(ms).asImageBitmap(), head, golferInDrawing) }
         val swing = SwingRecord(System.currentTimeMillis(), summary(0.12f, 0.02f), Tempo(720, 290))
         SwingDetailsScreen(swing, photos, onBack = {})
     }
@@ -128,6 +128,10 @@ class ReadmeScreenshots {
             PracticeControls(state, {}, {}, {}, {})
         }
     }
+
+    /** The points that fit [GolferDrawing] at the top of the swing. */
+    private val golferInDrawing
+        get() = golfer(240f, 145f to 194f).map { it.copy(x = it.x - 60f, y = it.y * 1.27f - 82f) }
 
     private fun golfer(headX: Float, hands: Pair<Float, Float>): List<BodyPoint> {
         val (handX, handY) = hands
