@@ -32,8 +32,14 @@ internal fun PhotoSwitch(
     }
     val close = { question = null }
     when (question) {
-        Question.TURN_ON -> TurnOnDialog(onConfirm = { onChange(true); close() }, onDismiss = close)
-        Question.DELETE_SAVED -> DeleteSavedDialog(onConfirm = { onDeletePhotos(); close() }, onDismiss = close)
+        Question.TURN_ON -> TurnOnDialog(onConfirm = {
+            onChange(true)
+            close()
+        }, onDismiss = close)
+        Question.DELETE_SAVED -> DeleteSavedDialog(onConfirm = {
+            onDeletePhotos()
+            close()
+        }, onDismiss = close)
         null -> Unit
     }
 }

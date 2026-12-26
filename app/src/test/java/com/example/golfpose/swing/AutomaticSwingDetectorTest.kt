@@ -37,10 +37,12 @@ class AutomaticSwingDetectorTest {
 
     @Test
     fun worksForBothHandsAndCameras() {
-        for (left in listOf(false, true)) for (mirrored in listOf(false, true)) {
-            val frames = Simulation(targetIsLeft = left != mirrored).film(swing(topBack = 0.08f))
-            val result = run(frames, left, mirrored).single()
-            assertEquals(0.08f, result.head!!.awayFromTarget.value, 0.01f)
+        for (left in listOf(false, true)) {
+            for (mirrored in listOf(false, true)) {
+                val frames = Simulation(targetIsLeft = left != mirrored).film(swing(topBack = 0.08f))
+                val result = run(frames, left, mirrored).single()
+                assertEquals(0.08f, result.head!!.awayFromTarget.value, 0.01f)
+            }
         }
     }
 
@@ -114,9 +116,16 @@ class AutomaticSwingDetectorTest {
     fun isReadyAtTheBallAndMeasuresDuringTheSwing() {
         val states = mutableListOf<SwayState>()
         run(Simulation().film(swing(topBack = 0.15f))) { states += it }
-        val order = states.map { it::class }.fold(emptyList<Any>()) { seen, now -> if (seen.lastOrNull() == now) seen else seen + now }
+        val order = states.map { it::class }.fold(emptyList<Any>()) { seen, now ->
+            if (seen.lastOrNull() == now) seen else seen + now
+        }
         assertEquals(
-            listOf(SwayState.NoSetup::class, SwayState.Ready::class, SwayState.Tracking::class, SwayState.NoSetup::class),
+            listOf(
+                SwayState.NoSetup::class,
+                SwayState.Ready::class,
+                SwayState.Tracking::class,
+                SwayState.NoSetup::class,
+            ),
             order.take(4),
         )
         assertTrue(states.any { it is SwayState.Tracking && it.warnSway })

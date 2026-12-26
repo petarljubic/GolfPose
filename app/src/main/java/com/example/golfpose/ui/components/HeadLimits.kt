@@ -42,7 +42,11 @@ private fun LimitedPeak(label: Int, peak: HeadPeak, limit: Float) {
         PeakRow(label, peak)
         if (hasLimit) LimitBar(peak.value / limit)
         Text(
-            if (hasLimit) stringResource(R.string.golf_limit, percent(limit)) else stringResource(R.string.golf_no_limit),
+            if (hasLimit) {
+                stringResource(R.string.golf_limit, percent(limit))
+            } else {
+                stringResource(R.string.golf_no_limit)
+            },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )

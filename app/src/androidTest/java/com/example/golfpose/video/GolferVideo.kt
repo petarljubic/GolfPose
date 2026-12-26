@@ -58,7 +58,13 @@ internal fun writeGolferVideo(file: File, frameMs: Long = 33) {
 }
 
 private fun sideways(upright: Bitmap) = Bitmap.createBitmap(
-    upright, 0, 0, upright.width, upright.height, Matrix().apply { postRotate(-90f) }, false,
+    upright,
+    0,
+    0,
+    upright.width,
+    upright.height,
+    Matrix().apply { postRotate(-90f) },
+    false,
 )
 
 private fun Image.fill(bitmap: Bitmap) {
@@ -72,10 +78,12 @@ private fun Image.fill(bitmap: Bitmap) {
     planes.forEachIndexed { index, plane ->
         val step = if (index == 0) 1 else 2
         val (base, red, green, blue) = weights[index]
-        for (y in 0 until height step step) for (x in 0 until width step step) {
-            val p = pixels[y * width + x]
-            val value = base + red * (p shr 16 and 255) + green * (p shr 8 and 255) + blue * (p and 255)
-            plane.buffer.put(y / step * plane.rowStride + x / step * plane.pixelStride, value.toInt().toByte())
+        for (y in 0 until height step step) {
+            for (x in 0 until width step step) {
+                val p = pixels[y * width + x]
+                val value = base + red * (p shr 16 and 255) + green * (p shr 8 and 255) + blue * (p and 255)
+                plane.buffer.put(y / step * plane.rowStride + x / step * plane.pixelStride, value.toInt().toByte())
+            }
         }
     }
 }

@@ -55,7 +55,8 @@ class VideoAnalysisTest {
         val frames = VideoPoseReader(context).read(video) { progress += it }
         val ms = (System.nanoTime() - start) / 1_000_000
         val analysis = analyzeRecording(frames)
-        Log.i("VideoAnalysisTest", "${frames.size} frames in $ms ms, ${frames.count { it.points != null }} with body, $analysis")
+        val withBody = frames.count { it.points != null }
+        Log.i("VideoAnalysisTest", "${frames.size} frames in $ms ms, $withBody with body, $analysis")
 
         assertTrue(progress.last() > 0.95f)
         val impact = analysis.swings.single().times.impactMs

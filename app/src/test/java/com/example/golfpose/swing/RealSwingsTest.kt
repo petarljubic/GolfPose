@@ -16,7 +16,13 @@ import org.junit.Test
  */
 class RealSwingsTest {
 
-    private class Expected(val video: String, val kind: String, val topMs: Long?, val impactMs: Long?, val isKnownMiss: Boolean) {
+    private class Expected(
+        val video: String,
+        val kind: String,
+        val topMs: Long?,
+        val impactMs: Long?,
+        val isKnownMiss: Boolean,
+    ) {
         // Without an address position, impact can only be estimated.
         val maxErrorMs = if (kind == "starts-mid-swing") 100L else 70L
     }
@@ -57,7 +63,8 @@ class RealSwingsTest {
                 val answer = expected.first { it.impactMs != null && times.matches(it) }
                 val downswingMs = times.tempo?.downswingMs
                 val wantedMs = answer.impactMs!! - answer.topMs!!
-                println("$video ${answer.kind}: downswing $downswingMs ms, by hand $wantedMs ms, tempo ${times.tempo?.ratio}")
+                val timing = "downswing $downswingMs ms, by hand $wantedMs ms, tempo ${times.tempo?.ratio}"
+                println("$video ${answer.kind}: $timing")
                 if (answer.kind == "starts-mid-swing") {
                     assertNull(video, downswingMs)
                 } else {

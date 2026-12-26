@@ -32,15 +32,17 @@ internal fun DrawScope.drawMovedHead(setup: Offset, head: Offset, radius: Float)
 
 private fun DrawScope.drawBrackets(color: Color, center: Offset, radius: Float) {
     fun corners(color: Color, width: Float) {
-        for (corner in 0..3) drawArc(
-            color,
-            startAngle = corner * 90f + CORNER_GAP / 2,
-            sweepAngle = 90f - CORNER_GAP,
-            useCenter = false,
-            topLeft = center - Offset(radius, radius),
-            size = Size(radius * 2, radius * 2),
-            style = Stroke(width, cap = StrokeCap.Round),
-        )
+        for (corner in 0..3) {
+            drawArc(
+                color,
+                startAngle = corner * 90f + CORNER_GAP / 2,
+                sweepAngle = 90f - CORNER_GAP,
+                useCenter = false,
+                topLeft = center - Offset(radius, radius),
+                size = Size(radius * 2, radius * 2),
+                style = Stroke(width, cap = StrokeCap.Round),
+            )
+        }
     }
     corners(outline, 7.dp.toPx())
     corners(color, 4.dp.toPx())

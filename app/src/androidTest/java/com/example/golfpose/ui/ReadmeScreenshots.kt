@@ -29,10 +29,10 @@ import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.swing.Tempo
+import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.history.ShownPhoto
 import com.example.golfpose.ui.history.SwingDetailsScreen
-import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
 import com.example.golfpose.ui.start.StartActions
@@ -69,7 +69,9 @@ class ReadmeScreenshots {
     fun history() = capture("history") {
         val now = System.currentTimeMillis()
         val swings = listOf(0.03f to 0.01f, 0.12f to 0.02f, 0.05f to -0.03f, -0.04f to -0.02f)
-            .mapIndexed { i, (away, rise) -> SwingRecord(now - i * 70_000, summary(away, rise), Tempo(720L + i * 30, 290)) }
+            .mapIndexed { i, (away, rise) ->
+                SwingRecord(now - i * 70_000, summary(away, rise), Tempo(720L + i * 30, 290))
+            }
         HistoryScreen(swings, onBack = {}, onDelete = {})
     }
 
@@ -96,7 +98,8 @@ class ReadmeScreenshots {
             SwingMoment.FURTHEST to times.topMs,
             SwingMoment.IMPACT to times.impactMs,
         ).map { (moment, ms) -> ShownPhoto(moment, GolferDrawing.at(ms).asImageBitmap(), head) }
-        SwingDetailsScreen(SwingRecord(System.currentTimeMillis(), summary(0.12f, 0.02f), Tempo(720, 290)), photos, onBack = {})
+        val swing = SwingRecord(System.currentTimeMillis(), summary(0.12f, 0.02f), Tempo(720, 290))
+        SwingDetailsScreen(swing, photos, onBack = {})
     }
 
     private fun capture(name: String, isCamera: Boolean = false, screen: @Composable () -> Unit) {

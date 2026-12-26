@@ -134,9 +134,8 @@ class ScreensTest {
     @Test
     fun practiceShowsLiveMovementAndLastSwing() {
         val sway = SwayState.Tracking(0.13f, 0.02f, false, true, false, 0f, 0f, 1f)
-        compose.setContent {
-            GolfTheme(isCamera = true) { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}, {}) }
-        }
+        val state = PracticeState(null, sway, SwingSummary(moved))
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}, {}) } }
         compose.onNodeWithText("13%").assertIsDisplayed()
         compose.onNodeWithText("12%").assertIsDisplayed()
         compose.onNodeWithText("Head sway").assertIsDisplayed()
@@ -211,13 +210,14 @@ class ScreensTest {
     @Test
     fun tempoIsShownForEverySwingThatHasOne() {
         val timed = SwingRecord(1, moved, Tempo(750, 300))
+        val practice = PracticeState(lastSwing = SwingSummary(null, tempo = timed.tempo))
         var screen by mutableStateOf("history")
         compose.setContent {
             GolfTheme {
                 when (screen) {
                     "history" -> HistoryScreen(listOf(timed, SwingRecord(2, moved)), {}, {})
                     "details" -> SwingDetailsScreen(timed, emptyList(), {})
-                    "practice" -> PracticeControls(PracticeState(lastSwing = SwingSummary(null, tempo = timed.tempo)), {}, {}, {}, {})
+                    "practice" -> PracticeControls(practice, {}, {}, {}, {})
                     else -> VideoScreen(
                         VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2, timed.tempo), moved)), null),
                         VideoActions(),
