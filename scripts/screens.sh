@@ -17,6 +17,6 @@ echo "$RESULT"
 grep -q '^OK (' <<<"$RESULT"
 
 mkdir -p docs/screenshots
-for name in steady warning history video; do
+for name in start steady warning history video; do
   "${ADB[@]}" exec-out run-as "$APP" cat "files/$name.png" > "docs/screenshots/$name.png"
 done

@@ -31,7 +31,9 @@ data class PracticeState(
 
 class PracticeViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val tracker = SwayTracker(leftHanded = false)
+    private val settings = (application as GolfPoseApplication).settings
+    private var leftHanded = settings.read().leftHanded
+    private var tracker = SwayTracker(leftHanded)
     private val swingDetector = SwingDetector()
     private val sounds = SoundCues()
     private val history = (application as GolfPoseApplication).history
@@ -47,6 +49,15 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
     var useFrontCamera by mutableStateOf(true)
         private set
 
+    fun useSavedSettings() {
+        val saved = settings.read()
+        sounds.isOn = saved.soundOn
+        if (saved.leftHanded == leftHanded) return
+        leftHanded = saved.leftHanded
+        tracker = SwayTracker(leftHanded)
+        forgetSetup()
+    }
+
     suspend fun startCamera(owner: LifecycleOwner, surface: Preview.SurfaceProvider) = try {
         useFrontCamera = camera.start(owner, surface, preferFront = useFrontCamera)
     } catch (e: CancellationException) {
@@ -58,10 +69,14 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
     fun stopCamera() = camera.stop()
 
     fun switchCamera() {
+        forgetSetup()
+        useFrontCamera = !useFrontCamera
+    }
+
+    private fun forgetSetup() {
         tracker.reset()
         swingDetector.reset()
         state = PracticeState()
-        useFrontCamera = !useFrontCamera
     }
 
     fun saveSetup() {

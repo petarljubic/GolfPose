@@ -1,13 +1,19 @@
 package com.example.golfpose.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.example.golfpose.history.SwingRecord
+import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
@@ -19,6 +25,8 @@ import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
+import com.example.golfpose.ui.start.StartActions
+import com.example.golfpose.ui.start.StartScreen
 import com.example.golfpose.ui.theme.GolfTheme
 import com.example.golfpose.ui.video.VideoActions
 import com.example.golfpose.ui.video.VideoScreen
@@ -39,10 +47,34 @@ class ScreensTest {
     )
 
     @Test
+    fun startChangesOneSettingAtATime() {
+        var settings by mutableStateOf(PracticeSettings())
+        val actions = StartActions(onChange = { settings = it })
+        compose.setContent { GolfTheme { StartScreen(settings, actions) } }
+
+        compose.onNodeWithText("Right-handed").assertIsSelected()
+        compose.onNodeWithText("Left-handed").performClick().assertIsSelected()
+        compose.onNodeWithText("Sound alerts").performClick()
+        compose.onNodeWithText("Warnings only show on screen.").assertIsDisplayed()
+        assertEquals(PracticeSettings(leftHanded = true, soundOn = false), settings)
+    }
+
+    @Test
+    fun appOpensOnStartAndComesBackToIt() {
+        compose.setContent { GolfTheme { GolfPoseApp() } }
+        for (screen in listOf("Swing history", "Analyze a video")) {
+            compose.onNodeWithContentDescription(screen).performClick()
+            compose.onNodeWithText("Start practice").assertDoesNotExist()
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("Start practice").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun practiceShowsLiveMovementAndLastSwing() {
         val sway = SwayState.Tracking(0.13f, 0.02f, false, true, false, 0f, 0f, 1f)
         compose.setContent {
-            GolfTheme { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}, {}) }
+            GolfTheme { PracticeControls(PracticeState(null, sway, SwingSummary(moved)), {}, {}, {}) }
         }
         compose.onNodeWithText("13%").assertIsDisplayed()
         compose.onNodeWithText("Moved too much").assertIsDisplayed()

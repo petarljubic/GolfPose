@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,7 +34,7 @@ import com.example.golfpose.ui.components.PrimaryButton
 import com.example.golfpose.ui.theme.Spacing
 
 @Composable
-fun CameraPermission(content: @Composable () -> Unit) {
+fun CameraPermission(onBack: () -> Unit, content: @Composable () -> Unit) {
     val context = LocalContext.current
     var isGranted by remember { mutableStateOf(context.hasCameraPermission()) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -45,11 +46,11 @@ fun CameraPermission(content: @Composable () -> Unit) {
         onPauseOrDispose { }
     }
 
-    if (isGranted) content() else PermissionNeeded(onOpenSettings = context::openAppSettings)
+    if (isGranted) content() else PermissionNeeded(context::openAppSettings, onBack)
 }
 
 @Composable
-private fun PermissionNeeded(onOpenSettings: () -> Unit) {
+private fun PermissionNeeded(onOpenSettings: () -> Unit, onBack: () -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
@@ -65,6 +66,7 @@ private fun PermissionNeeded(onOpenSettings: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         PrimaryButton(stringResource(R.string.golf_open_settings), onOpenSettings)
+        TextButton(onBack) { Text(stringResource(R.string.golf_navigate_back)) }
     }
 }
 

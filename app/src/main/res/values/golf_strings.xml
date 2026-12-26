@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="golf_live_practice">Live practice</string>
+    <string name="golf_phone_position">Stand your phone upright, facing you. Keep your head and feet in view.</string>
+    <string name="golf_swing_side">How do you swing?</string>
+    <string name="golf_left_handed">Left-handed</string>
+    <string name="golf_right_handed">Right-handed</string>
+    <string name="golf_sound_alerts">Sound alerts</string>
+    <string name="golf_sound_on_hint">Beeps when your setup is saved and when your head moves too far.</string>
+    <string name="golf_sound_off_hint">Warnings only show on screen.</string>
+    <string name="golf_start_practice">Start practice</string>
+
     <string name="golf_set">Save setup</string>
     <string name="golf_switch">Switch camera</string>
     <string name="golf_history">Swing history</string>
