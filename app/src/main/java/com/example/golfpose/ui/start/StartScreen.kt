@@ -25,6 +25,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.golfpose.R
 import com.example.golfpose.settings.PracticeSettings
+import com.example.golfpose.swing.Club
+import com.example.golfpose.ui.components.ChoiceRow
+import com.example.golfpose.ui.components.ClubPicker
 import com.example.golfpose.ui.components.IconAction
 import com.example.golfpose.ui.components.PrimaryButton
 import com.example.golfpose.ui.components.SwitchPanel
@@ -45,7 +48,10 @@ fun StartRoute(
     onVideo: () -> Unit,
     model: StartViewModel = viewModel(),
 ) {
-    LaunchedEffect(Unit) { model.lookForPhotos() }
+    LaunchedEffect(Unit) {
+        model.readSettings()
+        model.lookForPhotos()
+    }
     val actions = StartActions(model::change, onStart, onHistory, onVideo, model::deletePhotos)
     StartScreen(model.settings, actions, model.hasPhotos)
 }
@@ -64,6 +70,7 @@ fun StartScreen(settings: PracticeSettings, actions: StartActions, hasPhotos: Bo
             ) {
                 Intro()
                 SwingSide(settings.leftHanded) { actions.onChange(settings.copy(leftHanded = it)) }
+                ClubChoice(settings.club) { actions.onChange(settings.copy(club = it)) }
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                     Sounds(settings, actions.onChange)
                     PhotoSwitch(
@@ -123,16 +130,18 @@ private fun SwingSide(leftHanded: Boolean, onChange: (Boolean) -> Unit) {
             stringResource(R.string.golf_swing_side),
             style = MaterialTheme.typography.titleMedium,
         )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            sides.forEachIndexed { index, (isLeft, label) ->
-                SegmentedButton(
-                    selected = leftHanded == isLeft,
-                    onClick = { onChange(isLeft) },
-                    shape = SegmentedButtonDefaults.itemShape(index, sides.size),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(label), style = MaterialTheme.typography.bodyLarge) }
-            }
-        }
+        ChoiceRow(sides, leftHanded, onChange)
+    }
+}
+
+@Composable
+private fun ClubChoice(club: Club, onChange: (Club) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        Text(
+            stringResource(R.string.golf_club_question),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        ClubPicker(club, onChange)
     }
 }
 

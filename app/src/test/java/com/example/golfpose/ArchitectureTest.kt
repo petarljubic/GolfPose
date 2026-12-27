@@ -22,7 +22,7 @@ class ArchitectureTest {
     fun packagesOnlyUseTheOnesBeforeThem() {
         val allowed = mapOf(
             "pose" to emptySet(),
-            "settings" to emptySet(),
+            "settings" to setOf("swing"),
             "sway" to setOf("pose"),
             "swing" to setOf("pose", "sway"),
             "history" to setOf("pose", "swing"),

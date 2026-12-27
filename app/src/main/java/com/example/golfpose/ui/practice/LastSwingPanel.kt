@@ -18,6 +18,7 @@ import com.example.golfpose.ui.components.GolfPanel
 import com.example.golfpose.ui.components.HeadPeaks
 import com.example.golfpose.ui.components.HipSlideRow
 import com.example.golfpose.ui.components.TempoRow
+import com.example.golfpose.ui.components.TowardTargetRow
 import com.example.golfpose.ui.components.heightLabel
 import com.example.golfpose.ui.components.percent
 import com.example.golfpose.ui.components.phaseLabel
@@ -46,6 +47,7 @@ internal fun LastSwingPanel(swing: SwingSummary) {
                 BothPeaks(head)
             }
         }
+        TowardTargetRow(head?.towardTarget)
         HipSlideRow(swing.hips)
         TempoRow(swing.tempo)
     }

@@ -1,5 +1,6 @@
 package com.example.golfpose.history
 
+import com.example.golfpose.swing.Club
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -9,6 +10,13 @@ data class SwingDay(val date: LocalDate, val swings: List<SwingRecord>)
 fun List<SwingRecord>.byDay(zone: ZoneId): List<SwingDay> = sortedByDescending { it.timeMs }
     .groupBy { Instant.ofEpochMilli(it.timeMs).atZone(zone).toLocalDate() }
     .map { (date, swings) -> SwingDay(date, swings) }
+
+data class ClubSwings(val club: Club?, val swings: List<SwingRecord>)
+
+/** Clubs have their own usual numbers, so they are not mixed. Swings without a known club come last. */
+fun List<SwingRecord>.byClub(): List<ClubSwings> = (Club.entries + null)
+    .map { club -> ClubSwings(club, filter { it.club == club }) }
+    .filter { it.swings.isNotEmpty() }
 
 data class SteadyRate(val steady: Int, val measured: Int) {
     val percent get() = steady * 100 / measured

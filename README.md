@@ -25,10 +25,12 @@ Put the phone in front of you and hit balls. The app follows your body through t
 - Turns the status panel red when your head moves too far. It can also beep during the swing.
 - Marks where your head should be with green brackets. On a warning, red brackets show where your head is now, with an arrow from where it started.
 - Detects each full swing and names the problem in large text, such as “Head sway 12%, at the top”. Only movement before impact counts.
+- Shows how far your head moved toward the target before impact, and where it was at impact, such as “At most 6%, 4% at impact”. With a driver, the head should stay behind the ball.
+- Remembers whether you hit a driver or another club, so their numbers are not mixed.
 - Shows your hip slide: how far your hips moved away from the target in the backswing, and where they are at impact, such as “5% away, 6% toward at impact”.
 - Shows your tempo: how long the backswing took compared with the downswing, such as “2.1:1”.
 - Can also measure against one saved setup. It then notices when your feet have moved and asks you to save it again.
-- Keeps a history of your swings by day, with how often your head stayed steady and your usual tempo in the latest 20.
+- Keeps a history of your swings by day, with how often your head stayed steady and your usual tempo in the latest 20 for the driver and for other clubs.
 - Shows the details of a swing when you tap it in the history: how far your head moved compared with the limits, how far your hips slid, and how long the backswing and downswing took.
 - Can save three photos of each swing, with the head movement and your body points drawn on top. This is off until you turn it on.
 - Analyzes a video from your phone: finds each swing, measures your head and hips, and shows any moment of the swing with the body points drawn on top.
@@ -39,7 +41,7 @@ Put the phone in front of you and hit balls. The app follows your body through t
 ## How to use it
 
 1. Stand the phone upright and steady, **facing you** (chest side, not down the target line). Your head and feet must both be visible.
-2. Choose **Left-handed** or **Right-handed**, and tap **Start practice**.
+2. Choose **Left-handed** or **Right-handed**, and **Driver** or **Other clubs**. Then tap **Start practice**. You can change the club on the camera screen too.
 3. Let your hands rest at the ball for about half a second, then swing. You don't need to wait for the app, but the screen shows **Ready** when it has your position.
 4. Listen right after the hit: two short beeps mean your head stayed steady, one low buzz means it moved too much. No sound means the swing was not found or your head could not be measured.
 5. Walk to the next ball and swing again. The last result stays on the screen until the next swing.
@@ -48,7 +50,7 @@ You can turn sounds off on the start screen, or add a **Beep during the swing**.
 
 Turn on **Swing photos** on the start screen to save three photos of each swing: at address, at the top and at impact. If your head moved too much, the photo at the top is replaced by the moment it moved furthest. To see them, open the swing history and tap a swing. The round button in the corner of the photo hides the body points.
 
-If the app keeps missing your position, tap **Save setup**. You have 5 seconds to get into position, then hold still for about a second until you hear a beep. All swings are then measured against that setup, until you tap **Clear saved setup**.
+If the app keeps missing your position, tap **Save setup**. You have 5 seconds to get into position, then hold still for about a second until you hear a beep. All swings are then measured against that setup, until you tap **Clear saved setup** or change the club.
 
 | Movement | Warning |
 | --- | --- |
@@ -57,6 +59,8 @@ If the app keeps missing your position, tap **Save setup**. You have 5 seconds t
 | Head toward the target, or down | Shown on screen, no warning |
 
 Percentages are relative to your ear-to-ankle height before the swing, so they do not depend on how far you stand from the phone.
+
+The limits are the same for all clubs.
 
 Hip slide has no limit and never causes a warning or a sound. Some movement toward the target before impact is normal, so compare it with your own usual numbers.
 
@@ -80,7 +84,8 @@ Video analysis works out by itself whether you swing left-handed or right-handed
 4. After that, each frame of the swing is compared with it. Values are smoothed, and a warning needs two frames in a row, so one bad detection does not trigger it.
 5. Swings are found from the path of the wrists: still at address, up, quickly down past the address position, and up on the other side. Impact is estimated as the moment the hands pass their address position. Head movement after impact is left out of the summary, because the head should turn and rise there.
 6. Hip slide uses the midpoint of the hips, measured from the ankles in the same way as the head. The backswing number is the furthest the hips got away from the target up to the top. The impact number comes from the last frame before impact.
-7. Tempo is timed from the hands: from when they leave the ball to the middle of their slowest part at the top, and from there to impact. A waggle before the swing is left out.
+7. Movement toward the target is saved separately from the largest sideways movement, so moving away first does not hide it. The impact number comes from the last frame before impact.
+8. Tempo is timed from the hands: from when they leave the ball to the middle of their slowest part at the top, and from there to impact. A waggle before the swing is left out.
 
 For a video, the same steps run on every frame, up to about 60 per second, with no frames skipped to keep up. The app looks for swings in both directions and keeps the one that fits, which covers left-handed golfers and mirrored videos.
 
@@ -133,6 +138,9 @@ Run the tests with `./gradlew testDebugUnitTest`, and the screen tests with `./g
 
 - Live swings are not recorded as video. Only the three photos can be looked at again, if you turned them on.
 - Hip slide follows the points that the pose model puts on the hips. The hips also turn during a swing, and a turn can look like a small slide. The numbers have not been compared with measurements by hand. The impact number changes fast, so a small error in the time of impact changes it by a percent or two. It is left out when the hips were hidden or the head could not be measured. Swings saved by older versions have none.
+- The app cannot see which club you hold. You have to change the choice yourself. Videos have no club choice, because it would not change their numbers.
+- The driver has not been checked separately. Impact is estimated as the moment the hands pass their address position, which may be slightly off when the ball is further forward. That would also change the head and hip numbers at impact.
+- Movement toward the target is left out when the head was hidden near impact. Swings saved by older versions have none, and no club.
 - Tempo is an estimate. On 11 swings in the test videos, the downswing was up to about 55 ms off the times written by hand, which is enough to turn 2.3:1 into 2.9:1. Look at your usual tempo more than at one swing. The start of the backswing has not been checked by hand.
 - Tempo follows the hands, not the club, so other apps and sensors can give different numbers. It is left out when the hands were hidden for a moment, when the phone manages fewer than about 12 frames per second, or when a video starts too late. Swings saved by older versions have none.
 - Swing photos have only been tested with a drawn golfer. They are small camera images, and fast hands and the club will be blurry. The time of impact is an estimate, so that photo can be slightly early or late. Points on the hands can be off there too. Photos from older versions have no body points.

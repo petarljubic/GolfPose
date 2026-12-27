@@ -22,6 +22,7 @@ data class HeadSummary(
     @SerialName("back") val awayFromTarget: HeadPeak,
     @SerialName("rise") val rise: HeadPeak,
     @SerialName("tooMuch") val tooMuch: Boolean,
+    @SerialName("toward") val towardTarget: TowardTarget? = null,
 )
 
 data class SwingSummary(

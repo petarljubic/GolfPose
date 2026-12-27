@@ -28,6 +28,11 @@ class StartViewModel(application: Application) : AndroidViewModel(application) {
         store.save(changed)
     }
 
+    /** The club can also be changed on the camera screen. */
+    fun readSettings() {
+        settings = store.read()
+    }
+
     suspend fun lookForPhotos() {
         hasPhotos = !photos.isEmpty()
     }

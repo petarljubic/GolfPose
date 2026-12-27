@@ -30,6 +30,7 @@ import com.example.golfpose.ui.components.HipSlideRow
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.PrimaryButton
 import com.example.golfpose.ui.components.TempoRow
+import com.example.golfpose.ui.components.TowardTargetRow
 import com.example.golfpose.ui.components.Verdict
 import com.example.golfpose.ui.theme.Spacing
 
@@ -117,6 +118,7 @@ private fun ResultPanel(swing: RecordedSwing) {
     GolfPanel {
         Verdict(swing.head)
         HeadPeaks(swing.head)
+        TowardTargetRow(swing.head?.towardTarget)
         HipSlideRow(swing.hips)
         TempoRow(swing.times.tempo)
     }

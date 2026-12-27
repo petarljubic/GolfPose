@@ -5,6 +5,12 @@
     <string name="golf_swing_side">How do you swing?</string>
     <string name="golf_left_handed">Left-handed</string>
     <string name="golf_right_handed">Right-handed</string>
+    <string name="golf_club">Club</string>
+    <string name="golf_club_question">Which club?</string>
+    <string name="golf_club_driver">Driver</string>
+    <string name="golf_club_other">Other clubs</string>
+    <string name="golf_club_unknown">Club not recorded</string>
+    <string name="golf_club_time">%1$s, %2$s</string>
     <string name="golf_sound_alerts">Sound alerts</string>
     <string name="golf_sound_on_hint">One sound for a steady swing, another when your head moved too much.</string>
     <string name="golf_sound_off_hint">Results only show on screen.</string>
@@ -57,6 +63,12 @@
     <string name="golf_phase_top">at the top</string>
     <string name="golf_phase_downswing">in the downswing</string>
     <string name="golf_phase_impact">around impact</string>
+
+    <string name="golf_head_toward">Head toward target</string>
+    <string name="golf_head_toward_most">At most %1$d%%</string>
+    <string name="golf_head_toward_none">None</string>
+    <string name="golf_head_toward_at_impact">%1$s, %2$d%% at impact</string>
+    <string name="golf_head_away_at_impact">%1$s, %2$d%% away at impact</string>
 
     <string name="golf_hips">Hip slide</string>
     <string name="golf_hips_moved_toward">%1$d%% away, %2$d%% toward at impact</string>

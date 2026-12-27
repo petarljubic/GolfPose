@@ -18,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
+import com.example.golfpose.swing.Club
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.SwingMoment
@@ -28,6 +29,7 @@ import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.history.ShownPhoto
 import com.example.golfpose.ui.history.SwingDetailsScreen
+import com.example.golfpose.ui.practice.PracticeActions
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
 import com.example.golfpose.ui.start.StartActions
@@ -70,7 +72,8 @@ class ReadmeScreenshots {
         val now = System.currentTimeMillis()
         val swings = listOf(0.03f to 0.01f, 0.12f to 0.02f, 0.05f to -0.03f, -0.04f to -0.02f)
             .mapIndexed { i, (away, rise) ->
-                SwingRecord(now - i * 70_000, summary(away, rise), Tempo(720L + i * 30, 290))
+                val club = if (i < 2) Club.DRIVER else Club.OTHER
+                SwingRecord(now - i * 70_000, summary(away, rise), Tempo(720L + i * 30, 290), club = club)
             }
         HistoryScreen(swings, onBack = {}, onDelete = {})
     }
@@ -91,7 +94,7 @@ class ReadmeScreenshots {
             val frame = swing().frameAt(it.timeMs)
             ShownPhoto(it.moment, swing().pictureOf(frame).asImageBitmap(), it.head, frame.points)
         }
-        val record = SwingRecord(System.currentTimeMillis(), summary.head, summary.tempo, summary.hips)
+        val record = SwingRecord(System.currentTimeMillis(), summary.head, summary.tempo, summary.hips, Club.OTHER)
         capture("details") { SwingDetailsScreen(record, photos, onBack = {}) }
     }
 
@@ -106,7 +109,7 @@ class ReadmeScreenshots {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                 Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                 PoseOverlay({ frame }, Modifier.fillMaxSize(), { update.sway })
-                PracticeControls(PracticeState(frame, update.sway, last), {}, {}, {}, {})
+                PracticeControls(PracticeState(frame, update.sway, last), PracticeActions())
             }
         }
     }

@@ -15,6 +15,7 @@ import com.example.golfpose.pose.PoseCamera
 import com.example.golfpose.pose.PoseFrame
 import com.example.golfpose.pose.RecentImages
 import com.example.golfpose.sway.SwayState
+import com.example.golfpose.swing.Club
 import com.example.golfpose.swing.LivePractice
 import com.example.golfpose.swing.SwingSummary
 import java.io.IOException
@@ -26,6 +27,7 @@ data class PracticeState(
     val sway: SwayState = SwayState.NoSetup,
     val lastSwing: SwingSummary? = null,
     val usesSavedSetup: Boolean = false,
+    val club: Club = Club.OTHER,
     val error: String? = null,
 )
 
@@ -54,9 +56,23 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
         val saved = settings.read()
         sounds.settings = saved
         images.isOn = saved.swingPhotos
-        if (saved.leftHanded == leftHanded) return
-        leftHanded = saved.leftHanded
-        startAgain()
+        if (saved.leftHanded != leftHanded) {
+            leftHanded = saved.leftHanded
+            startAgain()
+        }
+        showClub(saved.club)
+    }
+
+    fun changeClub(club: Club) {
+        settings.save(settings.read().copy(club = club))
+        showClub(club)
+    }
+
+    /** Each club has its own stance, so a setup saved with another one no longer fits. */
+    private fun showClub(club: Club) {
+        if (club == state.club) return
+        if (state.usesSavedSetup) clearSetup()
+        state = state.copy(club = club)
     }
 
     suspend fun startCamera(owner: LifecycleOwner, surface: Preview.SurfaceProvider) = try {
@@ -76,7 +92,7 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
 
     private fun startAgain() {
         practice = LivePractice(leftHanded)
-        state = PracticeState()
+        state = PracticeState(club = state.club)
     }
 
     fun saveSetup() {
@@ -98,7 +114,7 @@ class PracticeViewModel(application: Application) : AndroidViewModel(application
 
     private fun save(swing: SwingSummary) = viewModelScope.launch {
         try {
-            saver.save(swing, System.currentTimeMillis())
+            saver.save(swing, System.currentTimeMillis(), state.club)
         } catch (e: IOException) {
             showError(e)
         }
