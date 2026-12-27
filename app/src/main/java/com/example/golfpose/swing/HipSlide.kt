@@ -23,4 +23,4 @@ internal fun List<HeadSample>.hipSlide(swing: SwingTimes): HipSlide? {
 
 private const val SMOOTHED_FRAMES = 3
 
-private const val MAX_IMPACT_GAP_MS = 100L
+internal const val MAX_IMPACT_GAP_MS = 100L

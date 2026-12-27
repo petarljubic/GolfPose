@@ -24,10 +24,20 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.golfpose.R
+import com.example.golfpose.swing.Club
+import com.example.golfpose.ui.components.ClubPicker
 import com.example.golfpose.ui.components.IconAction
 import com.example.golfpose.ui.components.PoseOverlay
 import com.example.golfpose.ui.components.SecondaryButton
 import com.example.golfpose.ui.theme.Spacing
+
+class PracticeActions(
+    val onSaveSetup: () -> Unit = {},
+    val onClearSetup: () -> Unit = {},
+    val onSwitchCamera: () -> Unit = {},
+    val onChangeClub: (Club) -> Unit = {},
+    val onBack: () -> Unit = {},
+)
 
 @Composable
 fun PracticeRoute(onBack: () -> Unit, model: PracticeViewModel = viewModel()) {
@@ -36,11 +46,14 @@ fun PracticeRoute(onBack: () -> Unit, model: PracticeViewModel = viewModel()) {
         CameraPreview(model)
         PoseOverlay({ model.state.frame }, Modifier.fillMaxSize(), { model.state.sway })
         PracticeControls(
-            state = model.state,
-            onSaveSetup = model::saveSetup,
-            onClearSetup = model::clearSetup,
-            onSwitchCamera = model::switchCamera,
-            onBack = onBack,
+            model.state,
+            PracticeActions(
+                onSaveSetup = model::saveSetup,
+                onClearSetup = model::clearSetup,
+                onSwitchCamera = model::switchCamera,
+                onChangeClub = model::changeClub,
+                onBack = onBack,
+            ),
         )
     }
 }
@@ -60,13 +73,7 @@ private fun CameraPreview(model: PracticeViewModel) {
 }
 
 @Composable
-fun PracticeControls(
-    state: PracticeState,
-    onSaveSetup: () -> Unit,
-    onClearSetup: () -> Unit,
-    onSwitchCamera: () -> Unit,
-    onBack: () -> Unit,
-) {
+fun PracticeControls(state: PracticeState, actions: PracticeActions) {
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().padding(Spacing.medium),
         Arrangement.spacedBy(Spacing.medium),
@@ -74,21 +81,22 @@ fun PracticeControls(
         StatusPanel(state)
         Spacer(Modifier.weight(1f))
         state.lastSwing?.let { LastSwingPanel(it) }
+        ClubPicker(state.club, actions.onChangeClub)
         Row(
             Modifier.fillMaxWidth(),
             Arrangement.spacedBy(Spacing.small),
             Alignment.CenterVertically,
         ) {
-            IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), onBack)
+            IconAction(R.drawable.ic_back, stringResource(R.string.golf_navigate_back), actions.onBack)
             SecondaryButton(
                 stringResource(if (state.usesSavedSetup) R.string.golf_clear_setup else R.string.golf_set),
-                if (state.usesSavedSetup) onClearSetup else onSaveSetup,
+                if (state.usesSavedSetup) actions.onClearSetup else actions.onSaveSetup,
                 Modifier.weight(1f),
             )
             IconAction(
                 R.drawable.ic_switch_camera,
                 stringResource(R.string.golf_switch),
-                onSwitchCamera,
+                actions.onSwitchCamera,
             )
         }
     }

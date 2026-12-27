@@ -21,6 +21,7 @@ import com.example.golfpose.history.SwingRecord
 import com.example.golfpose.pose.BodyPoint
 import com.example.golfpose.settings.PracticeSettings
 import com.example.golfpose.sway.SwayState
+import com.example.golfpose.swing.Club
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.HipSlide
@@ -31,9 +32,11 @@ import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.swing.SwingTimes
 import com.example.golfpose.swing.Tempo
+import com.example.golfpose.swing.TowardTarget
 import com.example.golfpose.ui.history.HistoryScreen
 import com.example.golfpose.ui.history.ShownPhoto
 import com.example.golfpose.ui.history.SwingDetailsScreen
+import com.example.golfpose.ui.practice.PracticeActions
 import com.example.golfpose.ui.practice.PracticeControls
 import com.example.golfpose.ui.practice.PracticeState
 import com.example.golfpose.ui.start.StartActions
@@ -65,11 +68,14 @@ class ScreensTest {
 
         compose.onNodeWithText("Right-handed").assertIsSelected()
         compose.onNodeWithText("Left-handed").performClick().assertIsSelected()
-        compose.onNodeWithText("Beep during the swing").performClick()
-        compose.onNodeWithText("Sound alerts").performClick()
+        compose.onNodeWithText("Driver").performClick().assertIsSelected()
+        compose.onNodeWithText("Beep during the swing").performScrollTo().performClick()
+        compose.onNodeWithText("Sound alerts").performScrollTo().performClick()
         compose.onNodeWithText("Beep during the swing").assertDoesNotExist()
         compose.onNodeWithText("Results only show on screen.").assertIsDisplayed()
-        assertEquals(PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true), settings)
+        val wanted =
+            PracticeSettings(leftHanded = true, soundOn = false, beepDuringSwing = true, club = Club.DRIVER)
+        assertEquals(wanted, settings)
     }
 
     @Test
@@ -155,7 +161,7 @@ class ScreensTest {
     fun practiceShowsLiveMovementAndLastSwing() {
         val sway = SwayState.Tracking(0.13f, 0.02f, false, true, false, 0f, 0f, 1f)
         val state = PracticeState(null, sway, SwingSummary(moved))
-        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}, {}) } }
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, PracticeActions()) } }
         compose.onNodeWithText("13%").assertIsDisplayed()
         compose.onNodeWithText("12%").assertIsDisplayed()
         compose.onNodeWithText("Head sway").assertIsDisplayed()
@@ -169,10 +175,10 @@ class ScreensTest {
             GolfTheme(isCamera = true) {
                 PracticeControls(
                     state,
-                    onSaveSetup = { state = state.copy(usesSavedSetup = true) },
-                    onClearSetup = { state = state.copy(usesSavedSetup = false) },
-                    onSwitchCamera = {},
-                    onBack = {},
+                    PracticeActions(
+                        onSaveSetup = { state = state.copy(usesSavedSetup = true) },
+                        onClearSetup = { state = state.copy(usesSavedSetup = false) },
+                    ),
                 )
             }
         }
@@ -185,7 +191,7 @@ class ScreensTest {
     @Test
     fun practiceSaysWhenASwingWasNotMeasured() {
         val state = PracticeState(lastSwing = SwingSummary(null))
-        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, {}, {}, {}, {}) } }
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, PracticeActions()) } }
         compose.onNodeWithText("Not measured").assertIsDisplayed()
     }
 
@@ -237,7 +243,7 @@ class ScreensTest {
                 when (screen) {
                     "history" -> HistoryScreen(listOf(timed, SwingRecord(2, moved)), {}, {})
                     "details" -> SwingDetailsScreen(timed, emptyList(), {})
-                    "practice" -> PracticeControls(practice, {}, {}, {}, {})
+                    "practice" -> PracticeControls(practice, PracticeActions())
                     else -> VideoScreen(
                         VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2, timed.tempo), moved)), null),
                         VideoActions(),
@@ -262,7 +268,7 @@ class ScreensTest {
                 when (screen) {
                     "details" -> SwingDetailsScreen(SwingRecord(1, moved, hips = hips), emptyList(), {})
                     "practice" ->
-                        PracticeControls(PracticeState(lastSwing = SwingSummary(moved, hips = hips)), {}, {}, {}, {})
+                        PracticeControls(PracticeState(lastSwing = SwingSummary(moved, hips = hips)), PracticeActions())
                     else -> VideoScreen(
                         VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2), moved, hips)), null),
                         VideoActions(),
@@ -274,6 +280,57 @@ class ScreensTest {
             screen = next
             compose.onNodeWithText("5% away, 7% toward at impact").assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun movementTowardTheTargetIsShownForEveryMeasuredSwing() {
+        val head = moved.copy(towardTarget = TowardTarget(-0.06f, -0.04f))
+        var screen by mutableStateOf("details")
+        compose.setContent {
+            GolfTheme {
+                when (screen) {
+                    "details" -> SwingDetailsScreen(SwingRecord(1, head), emptyList(), {})
+                    "practice" -> PracticeControls(PracticeState(lastSwing = SwingSummary(head)), PracticeActions())
+                    else -> VideoScreen(
+                        VideoState.Review(listOf(RecordedSwing(SwingTimes(0, 1, 2), head)), null),
+                        VideoActions(),
+                    )
+                }
+            }
+        }
+        for (next in listOf("details", "practice", "video")) {
+            screen = next
+            compose.onNodeWithText("At most 6%, 4% at impact").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun aHeadThatStayedBehindTheBallMovedNoneTowardTheTarget() {
+        val swing = SwingSummary(moved.copy(towardTarget = TowardTarget(0f, 0.09f)))
+        compose.setContent {
+            GolfTheme(isCamera = true) { PracticeControls(PracticeState(lastSwing = swing), PracticeActions()) }
+        }
+        compose.onNodeWithText("None, 9% away at impact").assertIsDisplayed()
+    }
+
+    @Test
+    fun clubCanBeChangedOnTheCameraScreen() {
+        var state by mutableStateOf(PracticeState())
+        val actions = PracticeActions(onChangeClub = { state = state.copy(club = it) })
+        compose.setContent { GolfTheme(isCamera = true) { PracticeControls(state, actions) } }
+        compose.onNodeWithText("Other clubs").assertIsSelected()
+        compose.onNodeWithText("Driver").performClick().assertIsSelected()
+        assertEquals(Club.DRIVER, state.club)
+    }
+
+    @Test
+    fun historyKeepsClubsApart() {
+        val swings = listOf(SwingRecord(1, moved, club = Club.DRIVER), SwingRecord(2, moved))
+        compose.setContent { GolfTheme { HistoryScreen(swings, {}, {}) } }
+        compose.onNodeWithText("Driver").assertIsDisplayed()
+        compose.onNodeWithText("Club not recorded").assertIsDisplayed()
+        compose.onAllNodesWithText("Steady, last 1").assertCountEquals(2)
+        compose.onNodeWithText("Driver, ", substring = true).assertIsDisplayed()
     }
 
     @Test

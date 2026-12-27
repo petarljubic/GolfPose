@@ -44,6 +44,7 @@ import com.example.golfpose.ui.components.Metric
 import com.example.golfpose.ui.components.ScreenHeader
 import com.example.golfpose.ui.components.TempoRow
 import com.example.golfpose.ui.components.Verdict
+import com.example.golfpose.ui.components.clubLabel
 import com.example.golfpose.ui.components.ratioLabel
 import com.example.golfpose.ui.theme.Spacing
 import java.time.ZoneId
@@ -109,7 +110,7 @@ private fun SwingList(
     val zone = remember { ZoneId.systemDefault() }
     val days = remember(swings) { swings.byDay(zone) }
     LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-        item { Totals(swings) }
+        item { HistoryTotals(swings) }
         days.forEach { day ->
             item {
                 Text(
@@ -124,33 +125,6 @@ private fun SwingList(
 }
 
 @Composable
-private fun Totals(swings: List<SwingRecord>) {
-    GolfPanel {
-        Row(Modifier.fillMaxWidth()) {
-            Metric(
-                stringResource(R.string.golf_history_total),
-                swings.size.toString(),
-                Modifier.weight(1f),
-            )
-            swings.recentSteadyRate()?.let { rate ->
-                Metric(
-                    stringResource(R.string.golf_history_steady, rate.measured),
-                    stringResource(R.string.golf_percent, rate.percent),
-                    Modifier.weight(1f),
-                )
-            }
-            swings.recentTempo()?.let { tempo ->
-                Metric(
-                    stringResource(R.string.golf_history_tempo, tempo.measured),
-                    ratioLabel(tempo.ratio),
-                    Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun SwingItem(
     swing: SwingRecord,
     zone: ZoneId,
@@ -158,13 +132,14 @@ private fun SwingItem(
     onDelete: (SwingRecord) -> Unit,
 ) {
     val time = remember(swing) { timeLabel(swing, zone) }
+    val clubAndTime = swing.club?.let { stringResource(R.string.golf_club_time, stringResource(clubLabel(it)), time) }
     val open = Modifier.clip(MaterialTheme.shapes.large)
         .clickable(onClickLabel = stringResource(R.string.golf_details)) { onOpen(swing) }
     GolfPanel(open) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Verdict(swing.head, Modifier.weight(1f))
             Text(
-                time,
+                clubAndTime ?: time,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
             )

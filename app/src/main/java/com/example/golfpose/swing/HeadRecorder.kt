@@ -30,6 +30,7 @@ internal class HeadRecorder {
             awayFromTarget = HeadPeak(away.state.awayFromTarget, phase(away.time, swing)),
             rise = HeadPeak(rise.state.rise, phase(rise.time, swing)),
             tooMuch = swayed || rose,
+            towardTarget = untilImpact.towardTarget(swing),
         )
         val faultMs = when (summary.mainFault()) {
             HeadFault.SWAY -> away.time

@@ -41,7 +41,10 @@ import com.example.golfpose.ui.components.HipSlideRow
 import com.example.golfpose.ui.components.MarkedPhoto
 import com.example.golfpose.ui.components.ScreenHeader
 import com.example.golfpose.ui.components.TempoDetails
+import com.example.golfpose.ui.components.TowardTargetRow
+import com.example.golfpose.ui.components.ValueRow
 import com.example.golfpose.ui.components.Verdict
+import com.example.golfpose.ui.components.clubLabel
 import com.example.golfpose.ui.theme.GolfColors
 import com.example.golfpose.ui.theme.Spacing
 
@@ -70,8 +73,11 @@ fun SwingDetailsScreen(swing: SwingRecord, photos: List<ShownPhoto>?, onBack: ()
                 Verdict(swing.head)
                 HeadLimits(swing.head)
             }
-            if (swing.hips != null || swing.tempo != null) {
+            val towardTarget = swing.head?.towardTarget
+            if (listOfNotNull(swing.club, towardTarget, swing.hips, swing.tempo).isNotEmpty()) {
                 GolfPanel {
+                    swing.club?.let { ValueRow(stringResource(R.string.golf_club), stringResource(clubLabel(it))) }
+                    TowardTargetRow(towardTarget)
                     HipSlideRow(swing.hips)
                     swing.tempo?.let { TempoDetails(it) }
                 }

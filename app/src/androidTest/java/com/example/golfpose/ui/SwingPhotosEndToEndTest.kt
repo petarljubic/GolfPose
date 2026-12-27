@@ -10,6 +10,7 @@ import com.example.golfpose.pose.RecentImages
 import com.example.golfpose.pose.poseOptions
 import com.example.golfpose.pose.toPoseFrame
 import com.example.golfpose.swing.AutomaticSwingDetector
+import com.example.golfpose.swing.Club
 import com.example.golfpose.swing.SwingMoment
 import com.example.golfpose.swing.SwingSummary
 import com.example.golfpose.ui.practice.SwingSaver
@@ -42,7 +43,11 @@ class SwingPhotosEndToEndTest {
     fun savesTheMomentsOfALiveSwing() = runBlocking {
         images.isOn = true
         val swing = swingInDrawing()
-        SwingSaver(SwingHistory(folder.apply { mkdirs() }.resolve("swings.jsonl")), photos, images).save(swing, 7)
+        SwingSaver(SwingHistory(folder.apply { mkdirs() }.resolve("swings.jsonl")), photos, images).save(
+            swing,
+            7,
+            Club.OTHER,
+        )
 
         val saved = photos.load(7)
         assertEquals(listOf(SwingMoment.ADDRESS, SwingMoment.TOP, SwingMoment.IMPACT), saved.map { it.moment })

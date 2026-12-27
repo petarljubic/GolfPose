@@ -1,10 +1,12 @@
 package com.example.golfpose.history
 
+import com.example.golfpose.swing.Club
 import com.example.golfpose.swing.HeadPeak
 import com.example.golfpose.swing.HeadSummary
 import com.example.golfpose.swing.HipSlide
 import com.example.golfpose.swing.SwingPhase
 import com.example.golfpose.swing.Tempo
+import com.example.golfpose.swing.TowardTarget
 import java.io.File
 import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
@@ -83,6 +85,30 @@ class SwingHistoryTest {
         val swings = listOf(swing(1, tooMuch = true), swing(2, tooMuch = true), swing(3), SwingRecord(4))
         assertEquals(SteadyRate(steady = 1, measured = 2), swings.recentSteadyRate(limit = 2))
         assertNull(listOf(SwingRecord(1)).recentSteadyRate())
+    }
+
+    @Test
+    fun keepsTheClubAndTheMovementTowardTheTarget() = runBlocking {
+        val head = swing(1).head!!.copy(towardTarget = TowardTarget(-0.06f, -0.04f))
+        val driver = SwingRecord(1, head, club = Club.DRIVER)
+        SwingHistory(file).add(driver)
+        assertEquals(listOf(driver), reload())
+    }
+
+    @Test
+    fun clubsAreNotMixed() {
+        val old = swing(1)
+        val driver = swing(2, tooMuch = true).copy(club = Club.DRIVER)
+        val other = swing(3).copy(club = Club.OTHER)
+        assertEquals(
+            listOf(
+                ClubSwings(Club.DRIVER, listOf(driver)),
+                ClubSwings(Club.OTHER, listOf(other)),
+                ClubSwings(null, listOf(old)),
+            ),
+            listOf(old, driver, other).byClub(),
+        )
+        assertEquals(listOf(ClubSwings(null, listOf(old))), listOf(old).byClub())
     }
 
     @Test
